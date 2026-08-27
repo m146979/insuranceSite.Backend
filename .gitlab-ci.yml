@@ -75,6 +75,7 @@ sonarqube-check-backend:
   script: 
     - dotnet sonarscanner begin 
         /k:"apiinsighthub" 
+        /o:"m146979" 
         /d:sonar.token="$SONAR_TOKEN" 
         /d:sonar.host.url="$SONAR_HOST_URL"
         /d:sonar.scanner.validateServerCertificate=false

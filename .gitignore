@@ -131,3 +131,8 @@ Thumbs.db
 
 # InsuranceCore folder (local only)
 /InsuranceCore/
+
+# SonarQube / SonarScanner local artifacts (never commit)
+.sonarqube/
+.scannerwork/
+*.sonar
