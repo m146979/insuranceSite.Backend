@@ -124,7 +124,7 @@ namespace InsuranceSite.BackEnd.Extensions
                 })
             });
 
-            return context.Response.WriteAsync(result);
+            return context.Response.WriteAsync(result, context.RequestAborted);
         }
     }
 }

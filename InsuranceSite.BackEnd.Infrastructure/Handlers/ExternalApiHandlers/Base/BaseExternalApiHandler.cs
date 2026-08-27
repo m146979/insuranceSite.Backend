@@ -68,7 +68,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
 
         protected async Task ValidateRequest<TRequest>(TRequest request, CancellationToken cancellationToken)
         {
-            if (request == null)
+            if (EqualityComparer<TRequest>.Default.Equals(request, default))
                 throw new ArgumentNullException(nameof(request));
 
             var validator = (IValidator<TRequest>)_serviceProvider.GetService(typeof(IValidator<TRequest>))!;
