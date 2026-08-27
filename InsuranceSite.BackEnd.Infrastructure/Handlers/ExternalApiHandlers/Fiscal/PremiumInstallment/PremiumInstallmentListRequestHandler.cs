@@ -31,7 +31,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Fisc
 
             return (await SendHttpRequestAsync<PremiumInstallmentListRequest, List<PremiumInstallmentResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false))
-                ?? new List<PremiumInstallmentResponse>();
+                ?? [];
         }
     }
 }

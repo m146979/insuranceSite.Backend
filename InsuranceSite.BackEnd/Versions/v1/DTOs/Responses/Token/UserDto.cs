@@ -9,7 +9,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.Token
         public string Uid { get; set; } = null!;
         public int CorpId { get; set; }
         public UserDataDto Data { get; set; } = null!;
-        public Collection<string> Role { get; } = new();
+        public Collection<string> Role { get; } = [];
         public byte NeedPasswordChange { get; set; }
     }
 }

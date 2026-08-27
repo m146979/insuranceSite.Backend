@@ -18,7 +18,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Code
             var url = string.Format(CultureInfo.InvariantCulture,HealthStatusRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<HealthStatusesRequest, List<HealthStatusesResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
-                ?? new List<HealthStatusesResponse>();
+                ?? [];
         }
     }
 }

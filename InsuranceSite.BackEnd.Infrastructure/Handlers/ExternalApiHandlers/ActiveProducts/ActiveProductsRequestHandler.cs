@@ -23,7 +23,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Acti
                 url = string.Format(CultureInfo.InvariantCulture,ApiManagerRoutes.ActiveProductsRoute, ApiManagerUrl);
             return await SendHttpRequestAsync<ActiveProductsRequest, List<ActiveProductsResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
-                ?? new List<ActiveProductsResponse>();
+                ?? [];
         }
     }
 }

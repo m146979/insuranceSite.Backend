@@ -22,7 +22,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Heal
 
             return await SendHttpRequestAsync<HealthCareFacilityUsersRequest, List<HealthCareFacilityUserResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
-                ?? new List<HealthCareFacilityUserResponse>();
+                ?? [];
         }
     }
 }

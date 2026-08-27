@@ -6,7 +6,7 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.
     public class HealthCareFacilityResponse : BaseResponse
     {
         [JsonPropertyName("AppServerAddresses")]
-        public Collection<string> AppServerAddresses { get; } = new();
+        public Collection<string> AppServerAddresses { get; } = [];
 
         [JsonPropertyName("CIICorpId")]
         public string? CIICorpId { get; set; }
@@ -54,6 +54,6 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.
         public int Type { get; set; }
 
         [JsonPropertyName("WebSiteAddresses")]
-        public Collection<string> WebSiteAddresses { get; } = new();
+        public Collection<string> WebSiteAddresses { get; } = [];
     }
 }

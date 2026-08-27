@@ -18,7 +18,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
                 var url = string.Format(CultureInfo.InvariantCulture,GetProviderAppsRouteCompositeFormat, baseUrl);
                 return await SendHttpRequestAsync<ProviderAppBaseInfoRequest, List<ProviderAppBaseInfoResponse>>(
                     HttpMethod.Post, url, request, cancellationToken).ConfigureAwait(false)
-                    ?? new List<ProviderAppBaseInfoResponse>();
+                    ?? [];
             }
 
     }

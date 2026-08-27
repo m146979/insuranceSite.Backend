@@ -9,7 +9,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.UserDto
         public string? DisplayName { get; set; }
         public string? PhotoURL { get; set; }
         public string? UserName { get; set; }
-        public Collection<string> Shortcuts { get; } = new();
+        public Collection<string> Shortcuts { get; } = [];
         public string? LoginRedirectUrl { get; set; }
         public string? UserId { get; set; }
 

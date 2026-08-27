@@ -10,8 +10,8 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.
     public class GetLoanInfoResponse : BaseResponse
     {
         public string PayerCustomerFullName { get; set; } = string.Empty;
-        public Collection<FiscalPolicyLoanInfoLoanDebtorNoticResponse> LoanDebtorNotices { get; } = new();
-        public Collection<FiscalPolicyLoanInfoLoanResponse> Loans { get; } = new();
+        public Collection<FiscalPolicyLoanInfoLoanDebtorNoticResponse> LoanDebtorNotices { get; } = [];
+        public Collection<FiscalPolicyLoanInfoLoanResponse> Loans { get; } = [];
     }
     public class FiscalPolicyLoanInfoLoanDebtorNoticResponse
     {

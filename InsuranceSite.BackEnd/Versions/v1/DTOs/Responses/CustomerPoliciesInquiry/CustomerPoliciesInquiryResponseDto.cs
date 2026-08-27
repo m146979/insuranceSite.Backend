@@ -21,7 +21,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.CustomerPoliciesInqui
         public string? CINumber { get; set; }
 
         [JsonPropertyName("policiesInfo")]
-        public Collection<CustomerPoliciesInquiryPoliciesInfoResponseDto> PoliciesInfo { get; } = new();
+        public Collection<CustomerPoliciesInquiryPoliciesInfoResponseDto> PoliciesInfo { get; } = [];
     }
 }
 

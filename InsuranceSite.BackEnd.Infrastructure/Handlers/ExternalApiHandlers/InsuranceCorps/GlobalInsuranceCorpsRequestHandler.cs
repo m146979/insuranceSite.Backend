@@ -18,7 +18,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Insu
             var url = string.Format(CultureInfo.InvariantCulture,GlobalInsuranceCorpsRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<GlobalInsuranceCorpsRequest, List<GlobalInsuranceCorpsResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
-                ?? new List<GlobalInsuranceCorpsResponse>();
+                ?? [];
         }
     }
 }

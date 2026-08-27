@@ -28,6 +28,6 @@ public class GetProviderAppsRequestHandler
 
         return await SendHttpRequestAsync<GetProviderAppsRequest, List<ProviderAppResponse>>(
             HttpMethod.Post, fullUrl, request, cancellationToken).ConfigureAwait(false)
-            ?? new List<ProviderAppResponse>();
+            ?? [];
     }
 }

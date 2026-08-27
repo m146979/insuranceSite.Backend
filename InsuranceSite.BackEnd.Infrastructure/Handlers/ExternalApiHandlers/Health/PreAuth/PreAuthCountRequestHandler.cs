@@ -25,7 +25,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Heal
 
             return await SendHttpRequestAsync<PreAuthCountRequest, List<PreAuthCountResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
-                ?? new List<PreAuthCountResponse>();
+                ?? [];
         }
     }
 }

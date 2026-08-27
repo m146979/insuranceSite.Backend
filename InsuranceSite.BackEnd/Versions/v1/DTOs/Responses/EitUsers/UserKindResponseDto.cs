@@ -13,7 +13,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.EitUsers
         public int IsRootRole { get; set; }
         public string Name { get; set; } = string.Empty;
         public short Project { get; set; }
-        public Collection<RoleFeaturePermissionDto> RoleFeaturePermissionList { get; } = new();
+        public Collection<RoleFeaturePermissionDto> RoleFeaturePermissionList { get; } = [];
     }
 
     internal class RoleFeaturePermissionDto

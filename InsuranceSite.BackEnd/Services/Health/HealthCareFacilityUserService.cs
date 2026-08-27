@@ -83,7 +83,7 @@ namespace InsuranceSite.BackEnd.Application.Services
             // Only return mappings related to the logged-in insurance company (ProviderId == mcCorpId)
             var filtered = result?
                 .Where(m => m.ProviderId == (short)mcCorpId)
-                .ToList() ?? new List<UserMapBaseResponse>();
+                .ToList() ?? [];
 
             return _mapper.Map<List<UserMapBaseResponseDto>>(filtered);
         }
@@ -150,7 +150,7 @@ namespace InsuranceSite.BackEnd.Application.Services
                     CorpId = corpId
                 };
 
-                var tmpAwait = await _mediator.Send<List<UserMapBaseResponse>>(listRequest, cancellationToken).ConfigureAwait(false) ?? new List<UserMapBaseResponse>();
+                var tmpAwait = await _mediator.Send<List<UserMapBaseResponse>>(listRequest, cancellationToken).ConfigureAwait(false) ?? [];
                 var maps = tmpAwait;
 
                 var supportMap = maps.FirstOrDefault(m =>

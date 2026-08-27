@@ -14,7 +14,7 @@ public class UserKindResponse : BaseResponse
     public int IsRootRole { get; set; }
     public string Name { get; set; } = string.Empty;
     public short? Project { get; set; }
-    public Collection<RoleFeaturePermission> RoleFeaturePermissionList { get; } = new();
+    public Collection<RoleFeaturePermission> RoleFeaturePermissionList { get; } = [];
 }
 
 public class RoleFeaturePermission

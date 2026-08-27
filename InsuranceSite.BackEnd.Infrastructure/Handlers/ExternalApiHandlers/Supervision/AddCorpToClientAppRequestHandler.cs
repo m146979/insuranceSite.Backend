@@ -28,6 +28,6 @@ public class AddCorpToClientAppRequestHandler
 
         return await SendHttpRequestAsync<AddCorpToClientAppRequest, List<AddCorpToClientAppApiResponse>>(
             HttpMethod.Post, fullUrl, request, cancellationToken).ConfigureAwait(false)
-            ?? new List<AddCorpToClientAppApiResponse>();
+            ?? [];
     }
 }

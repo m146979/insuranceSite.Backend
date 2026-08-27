@@ -4,7 +4,7 @@ namespace InsuranceSite.BackEnd.Application.Models
 {
 public class JwtSettings
 {
-    public Collection<JwtKeySettings> Keys { get; } = new();
+    public Collection<JwtKeySettings> Keys { get; } = [];
     public string Issuer { get; set; } = string.Empty;
     public string Audience { get; set; } = string.Empty;
     public int ExpiryMinutes { get; set; }

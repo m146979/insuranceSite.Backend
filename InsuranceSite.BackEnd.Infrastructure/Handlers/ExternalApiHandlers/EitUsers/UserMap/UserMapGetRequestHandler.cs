@@ -17,7 +17,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.EitU
             var baseUrl = (ApiManagerUrl);
             var url = string.Format(CultureInfo.InvariantCulture,UserMapRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<UserMapGetRequest, List<UserMapBaseResponse>>(
-                HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false) ?? new List<UserMapBaseResponse>();
+                HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false) ?? [];
         }
     }
 }

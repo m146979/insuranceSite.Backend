@@ -9,9 +9,9 @@ internal class TokenRequestDto
     public string UserId { get; set; } = null!;
     public string AppToken { get; set; } = null!;
     public int? CorpId { get; set; }
-    public Collection<int> Features { get; } = new();
+    public Collection<int> Features { get; } = [];
     public int? CurrentSessionId { get; set; }
-    public Collection<string> Roles { get; } = new();
+    public Collection<string> Roles { get; } = [];
 }
 
 }

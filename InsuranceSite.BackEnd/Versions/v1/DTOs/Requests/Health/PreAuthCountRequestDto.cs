@@ -18,7 +18,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.Health
 
         public byte? IntervalType { get; set; }
 
-        public Collection<int> CorpList { get; } = new();
+        public Collection<int> CorpList { get; } = [];
     }
 
 

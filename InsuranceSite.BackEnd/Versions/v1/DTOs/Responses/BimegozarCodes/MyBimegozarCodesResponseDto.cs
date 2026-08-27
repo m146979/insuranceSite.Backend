@@ -6,7 +6,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.BimegozarCodes
     internal class MyBimegozarCodesResponseDto
     {
         [JsonPropertyName("bimegozarCodes")]
-        public Collection<BimegozarCodeOptionDto> BimegozarCodes { get; } = new();
+        public Collection<BimegozarCodeOptionDto> BimegozarCodes { get; } = [];
     }
 
     internal class BimegozarCodeOptionDto

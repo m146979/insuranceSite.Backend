@@ -18,7 +18,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
             var url = string.Format(CultureInfo.InvariantCulture,CorpUsersRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<CorpUsersRequest, List<CorpUserResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
-                ?? new List<CorpUserResponse>();
+                ?? [];
         }
     }
     public class CorpUserRequestHandler(IEitHttpClientFactory httpClientFactory, IConfiguration configuration, IServiceProvider serviceProvider)
@@ -29,7 +29,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
             var url = string.Format(CultureInfo.InvariantCulture,ApiManagerRoutes.CorpUserRoute, baseUrl);
             return await SendHttpRequestAsync<CorpUserRequest, List<CorpUserResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
-                ?? new List<CorpUserResponse>();
+                ?? [];
         }
     }
 }

@@ -35,8 +35,8 @@ public class GetDeveloperCorpsRequestHandler
                 HttpMethod.Get, fullUrl, request, cancellationToken).ConfigureAwait(false);
 
             return singleResponse != null
-                ? new List<DeveloperCorpApiResponse> { singleResponse }
-                : new List<DeveloperCorpApiResponse>();
+                ? [singleResponse]
+                : [];
         }
         else
         {
@@ -44,7 +44,7 @@ public class GetDeveloperCorpsRequestHandler
 
             return await SendHttpRequestAsync<GetDeveloperCorpsRequest, List<DeveloperCorpApiResponse>>(
                 HttpMethod.Get, fullUrl, request, cancellationToken).ConfigureAwait(false)
-                ?? new List<DeveloperCorpApiResponse>();
+                ?? [];
         }
     }
 }

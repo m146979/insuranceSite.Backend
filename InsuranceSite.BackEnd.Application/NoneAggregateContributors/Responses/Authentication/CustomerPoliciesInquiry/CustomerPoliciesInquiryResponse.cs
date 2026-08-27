@@ -21,6 +21,6 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.
         public string? CINumber { get; set; }
 
         [JsonPropertyName("policiesInfo")]
-        public Collection<CustomerPoliciesInquiryPoliciesInfoResponse> PoliciesInfo { get; } = new();
+        public Collection<CustomerPoliciesInquiryPoliciesInfoResponse> PoliciesInfo { get; } = [];
     }
 }

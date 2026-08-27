@@ -13,7 +13,7 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.
         public decimal CapitalChangePercent { get; set; }
         public decimal PrmChangePercent { get; set; }
         public decimal MainCapital { get; set; }
-        public Collection<LifePolicyInfoInquiryInsuredPersonResponse> InsuredPeople { get; } = new();
+        public Collection<LifePolicyInfoInquiryInsuredPersonResponse> InsuredPeople { get; } = [];
         public short PolicyStatus { get; set; }
     }
     public class LifePolicyInfoInquiryInsuredPersonResponse

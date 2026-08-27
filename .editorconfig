@@ -7,6 +7,12 @@ dotnet_diagnostic.CA1063.severity = warning
 dotnet_diagnostic.CA1001.severity = warning
 dotnet_style_prefer_using_declaration = true:suggestion
 
+# Collection expressions (IDE0028) — enable the code fix so `dotnet format` can apply it.
+csharp_style_collection_expression_for_array = true:suggestion
+csharp_style_collection_expression_for_empty = true:suggestion
+csharp_style_collection_expression_for_span = true:suggestion
+dotnet_diagnostic.IDE0028.severity = warning
+
 # CA1812 is a known false positive for DI/reflection-instantiated internal classes (middlewares, services).
 dotnet_diagnostic.CA1812.severity = none
 # CA1031: broad catch is intentional at middleware/service boundaries; handled case by case.

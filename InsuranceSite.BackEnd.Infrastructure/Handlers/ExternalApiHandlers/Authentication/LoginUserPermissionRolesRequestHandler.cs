@@ -18,7 +18,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
             var url = string.Format(CultureInfo.InvariantCulture,LoginUserPermissionRolesRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<LoginUserPermissionRolesRequest, List<UserRolePermissionResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
-                ?? new List<UserRolePermissionResponse>();
+                ?? [];
         }
     }
 }

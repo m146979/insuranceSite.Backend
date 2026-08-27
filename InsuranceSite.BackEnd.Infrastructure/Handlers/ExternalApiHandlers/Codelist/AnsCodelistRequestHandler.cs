@@ -19,7 +19,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Code
             var url = string.Format(CultureInfo.InvariantCulture,AnsCodelistRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<AnsCodelistRequest, List<AnsCodelistResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
-                ?? new List<AnsCodelistResponse>();
+                ?? [];
 
         }
     }

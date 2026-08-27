@@ -27,7 +27,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.EitU
                 request,
                 cancellationToken).ConfigureAwait(false);
 
-            return response ?? new List<SessionResponse>();
+            return response ?? [];
         }
     }
 }

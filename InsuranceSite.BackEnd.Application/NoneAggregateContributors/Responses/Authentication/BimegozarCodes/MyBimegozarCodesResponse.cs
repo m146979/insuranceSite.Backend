@@ -9,7 +9,7 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.
     public class MyBimegozarCodesResponse
     {
         [JsonPropertyName("bimegozarCodes")]
-        public Collection<BimegozarCodeOption> BimegozarCodes { get; } = new();
+        public Collection<BimegozarCodeOption> BimegozarCodes { get; } = [];
     }
 
     public class BimegozarCodeOption

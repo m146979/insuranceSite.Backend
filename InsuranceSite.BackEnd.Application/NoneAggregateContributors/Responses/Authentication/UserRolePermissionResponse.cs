@@ -11,5 +11,5 @@ public class UserRolePermissionResponse
 {
     public int RoleId { get; set; }
     public string Name { get; set; } = null!;
-    public Collection<FeaturePermissionResponseDto> FeaturePermissions { get; } = new();
+    public Collection<FeaturePermissionResponseDto> FeaturePermissions { get; } = [];
 }

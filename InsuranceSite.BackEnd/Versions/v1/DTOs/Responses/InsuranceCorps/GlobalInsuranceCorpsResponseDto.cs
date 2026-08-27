@@ -23,7 +23,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.InsuranceCorps
         public bool IsAPIConsumer { get; set; }
         public bool IsAPIProvider { get; set; }
         public byte? hasMcpreauth { get; set; }
-        public Collection<CorpApiVerDto> CorpApiVerList { get; } = new();
+        public Collection<CorpApiVerDto> CorpApiVerList { get; } = [];
     }
 }
 

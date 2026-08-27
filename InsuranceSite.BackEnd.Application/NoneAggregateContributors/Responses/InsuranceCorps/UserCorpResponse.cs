@@ -3,7 +3,7 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.
 {
     public class UserCorpResponse : BaseResponse
     {
-        public Collection<object> CorpApiVerList { get; } = new();
+        public Collection<object> CorpApiVerList { get; } = [];
         public int Id { get; set; }
         public byte IsActive { get; set; }
         public bool IsAPIConsumer { get; set; }

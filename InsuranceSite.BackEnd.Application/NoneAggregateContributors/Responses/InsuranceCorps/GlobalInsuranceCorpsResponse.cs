@@ -21,6 +21,6 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.
         public bool IsAPIConsumer { get; set; }
         public bool IsAPIProvider { get; set; }
         public byte? hasMcpreauth { get; set; }
-        public Collection<CorpApiVer> CorpApiVerList { get; } = new();
+        public Collection<CorpApiVer> CorpApiVerList { get; } = [];
     }
 }
