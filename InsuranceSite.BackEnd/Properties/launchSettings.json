@@ -1,0 +1,66 @@
+﻿{
+  "$schema": "http://json.schemastore.org/launchsettings.json",
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:43812",
+      "sslPort": 44310
+    }
+  },
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5030",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "https": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://127.0.0.1:7261;http://127.0.0.1:5000",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "DebugNoWatch": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "hotReloadEnabled": false,
+      "applicationUrl": "https://127.0.0.1:7261;http://127.0.0.1:5000",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES": ""
+      }
+    },
+    "DockerDev": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://127.0.0.1:5002",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://127.0.0.1:5002",
+        "MockMode__Enabled": "false",
+        "MockMode__MockApiManagerOnly": "true",
+        "APIINSIGHTHUB_ENCRYPTION_KEY": "xfPkIXQsypos6PFshnVHlL+bSZrkEePQ1pigBvGMcfg=",
+        "JwtSettings__Secret": "VghRZGe5FpJnydYZGBwNf2eFQTjg8JZk",
+        "ConnectionStrings__DefaultConnection": "Server=localhost,14333;Database=ApiInsightHub;User Id=sa;Password=CHANGE_ME;TrustServerCertificate=True;",
+        "ConnectionStrings__HangfireConnection": "Server=localhost,14333;Database=ApiInsightHubBackgroundJobs;User Id=sa;Password=CHANGE_ME;TrustServerCertificate=True;",
+        "credentials__app__secret": "v2:kyt0V1vcqygSmRyRH8Anpg==:F6011F04A999515F9CD913FC33ED98C1"
+      }
+    },
+    "IIS Express": {
+      "commandName": "IISExpress",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

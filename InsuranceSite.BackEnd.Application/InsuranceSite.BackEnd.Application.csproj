@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<SelfContained>false</SelfContained>
+		<PublishSingleFile>false</PublishSingleFile>
+		<PublishReadyToRun>false</PublishReadyToRun>
+		<PublishTrimmed>false</PublishTrimmed>
+		<RuntimeIdentifier></RuntimeIdentifier>
+		<CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+		<PublishNativeAssemblies>false</PublishNativeAssemblies>
+		<Platforms>AnyCPU;x64</Platforms>
+	</PropertyGroup>
+
+	<ItemGroup>
+
+		<PackageReference Include="FluentValidation" Version="11.11.0" />
+		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.11.0" />
+		<PackageReference Include="Mapster" Version="10.0.10" />
+		<PackageReference Include="Mapster.DependencyInjection" Version="10.0.10" />
+		<PackageReference Include="MediatR" Version="12.4.1" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.14" />
+		<PackageReference Include="Scrutor" Version="5.0.2" />
+		<PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Folder Include="Adapters\Interfaces\Queries\" />
+		<Folder Include="Adapters\Interfaces\Services\" />
+		<Folder Include="Services\Builders\" />
+		<Folder Include="Services\BusinessLogics\" />
+		<Folder Include="Services\Factories\" />
+		<Folder Include="Services\Repositories\" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\InsuranceSite.BackEnd.Common\InsuranceSite.BackEnd.Common.csproj" />
+	</ItemGroup>
+
+</Project>

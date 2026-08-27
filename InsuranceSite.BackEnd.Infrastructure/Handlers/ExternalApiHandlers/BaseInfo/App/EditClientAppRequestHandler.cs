@@ -1,0 +1,35 @@
+using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.BaseInfo.App;
+using System.Text;
+using System.Globalization;
+using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.BaseInfo.App;
+
+using InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base;
+
+using InsuranceSite.BackEnd.Common.Routes;
+using Microsoft.Extensions.Configuration;
+
+namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.BaseInfo.App
+{
+    public class EditClientAppRequestHandler : BaseExternalApiRequestHandler<EditClientAppRequest, ClientAppDetailResponse>
+    {
+        private static readonly CompositeFormat EditClientAppRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.EditClientAppRoute);
+        public EditClientAppRequestHandler(
+            IEitHttpClientFactory httpClientFactory,
+            IConfiguration configuration,
+            IServiceProvider serviceProvider)
+            : base(configuration, httpClientFactory, serviceProvider) {
+        }
+
+        protected override async Task<ClientAppDetailResponse> ProcessRequest(
+            EditClientAppRequest request,
+            CancellationToken cancellationToken) {
+                ArgumentNullException.ThrowIfNull(request);
+            var baseUrl = (ApiManagerUrl);
+            var url = string.Format(CultureInfo.InvariantCulture,EditClientAppRouteCompositeFormat, baseUrl, request.AppId);
+
+            return await SendHttpRequestAsync<object, ClientAppDetailResponse>(
+                HttpMethod.Put, url, request, cancellationToken).ConfigureAwait(false)
+                ?? new ClientAppDetailResponse();
+        }
+    }
+}

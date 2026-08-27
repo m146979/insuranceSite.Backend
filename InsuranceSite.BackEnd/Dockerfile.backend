@@ -1,0 +1,65 @@
+# ---- Base Runtime (ASP.NET Core) ----
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+
+ENV TZ=Asia/Tehran
+ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_ENVIRONMENT=Staging
+ENV MockMode__Enabled=false
+
+# Non-secret staging defaults (from setup_secrets.py / appsettings.Staging.json)
+ENV Email__Host=mail.iraneit.com
+ENV Email__Port=587
+ENV Email__Sender=binesh@iraneit.com
+ENV Email__FanavaaranCorpId=0
+
+# Non-secret config defaults (overridable per-environment via GitLab CI/CD variables)
+ENV Origins__Urls=https://binesh.iraneit.dev,https://localhost:3000
+ENV Authentication__CookieDomain=.iraneit.dev
+ENV ApiManagerUrl=https://eit-webapp01.iraneit.com/EitApiManager_v11/api
+ENV ApiManager__ContractId=2
+ENV JwtSettings__Issuer=http://127.0.0.1:5000
+ENV JwtSettings__Audience=http://localhost:3000
+ENV JwtSettings__ExpiryHours=12
+ENV credentials__app__appname=Sales
+
+WORKDIR /app
+EXPOSE 8080
+
+RUN apt-get update && apt-get install -y libfontconfig && rm -rf /var/lib/apt/lists/*
+
+USER app
+
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+ARG BUILD_CONFIGURATION=Release
+ARG NUGET_REPO
+WORKDIR /src
+
+# Copy only the solution sources into the build stage. The .dockerignore file
+# excludes test projects, build output (bin/obj) and local secret/dev scaffolding
+# (jwt_cookies.txt, sw.json, _r*.json, run-*.ps1) so sensitive files are never
+# added to the image. The base image already runs as the non-root `app` user.
+COPY . .
+
+RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore "Build.sln" --source "$NUGET_REPO"
+
+RUN --mount=type=cache,target=/root/.nuget/packages \
+    dotnet build "InsuranceSite.BackEnd/InsuranceSite.BackEnd.csproj" \
+    -c "$BUILD_CONFIGURATION" \
+    -o /app/build \
+    --no-restore
+
+FROM build AS publish
+ARG BUILD_CONFIGURATION=Release
+
+RUN --mount=type=cache,target=/root/.nuget/packages \
+    dotnet publish "InsuranceSite.BackEnd/InsuranceSite.BackEnd.csproj" \
+    -c "$BUILD_CONFIGURATION" \
+    -o /app/publish \
+    /p:UseAppHost=false \
+    --no-restore
+
+FROM base AS final
+
+COPY --from=publish /app/publish .
+
+ENTRYPOINT ["dotnet", "InsuranceSite.BackEnd.dll"]

@@ -1,0 +1,23 @@
+root = true
+
+[*.cs]
+dotnet_diagnostic.CA2000.severity = warning
+dotnet_diagnostic.CA2213.severity = warning
+dotnet_diagnostic.CA1063.severity = warning
+dotnet_diagnostic.CA1001.severity = warning
+dotnet_style_prefer_using_declaration = true:suggestion
+
+# CA1812 is a known false positive for DI/reflection-instantiated internal classes (middlewares, services).
+dotnet_diagnostic.CA1812.severity = none
+# CA1031: broad catch is intentional at middleware/service boundaries; handled case by case.
+dotnet_diagnostic.CA1031.severity = none
+# CA1848 LoggerMessage refactor is tracked separately.
+dotnet_diagnostic.CA1848.severity = none
+# S2094: marker DTO/response classes intentionally inherit behavior only (MediatR generics).
+dotnet_diagnostic.S2094.severity = none
+# type-name conflicts with framework namespaces; renaming public DTOs breaks API consumers
+dotnet_diagnostic.CA1724.severity = none
+# Program.cs top-level statements; tracked for refactor
+dotnet_diagnostic.S3776.severity = none
+# controller constructors use primary-constructor DI; refactor tracked
+dotnet_diagnostic.S107.severity = none

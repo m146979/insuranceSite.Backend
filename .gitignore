@@ -1,0 +1,133 @@
+# Ignore all .vs folders anywhere in the repo
+.vs/
+**/.vs/
+
+# Ignore build outputs for .NET
+bin/
+obj/
+**/bin/
+**/obj/
+
+# Ignore build outputs for InsuranceSite.BackEnd.Common and InsuranceSite.BackEnd.CommonTest projects
+/InsuranceSite.BackEnd.Common/bin/
+/InsuranceSite.BackEnd.Common/obj/
+/InsuranceSite.BackEnd.CommonTest/bin/
+/InsuranceSite.BackEnd.CommonTest/obj/
+
+# Ignore build outputs for InsuranceSite.BackEnd and its subprojects
+/InsuranceSite.BackEnd/bin/
+/InsuranceSite.BackEnd/obj/
+/InsuranceSite.BackEnd.Application/bin/
+/InsuranceSite.BackEnd.Application/obj/
+/InsuranceSite.BackEnd.Domain/bin/
+/InsuranceSite.BackEnd.Domain/obj/
+/InsuranceSite.BackEnd.Infrastructure/bin/
+/InsuranceSite.BackEnd.Infrastructure/obj/
+/InsuranceSite.BackEnd.Persistence/bin/
+/InsuranceSite.BackEnd.Persistence/obj/
+/InsuranceSite.BackEnd/wwwroot/*
+
+# Ignore Debug and Release folders for all target frameworks
+**/bin/Debug/
+**/bin/Release/
+**/obj/Debug/
+**/obj/Release/
+
+# Ignore user-specific and IDE files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.vspscc
+*.vssscc
+*.ncb
+*.sdf
+*.cache
+*.dbmdl
+*.pdb
+
+# Ignore build and cache files
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# Ignore Visual Studio Code workspace settings
+.vscode/
+**/.vscode/
+
+# Ignore JetBrains Rider project settings
+.idea/
+**/.idea/
+
+# Ignore Node.js dependencies and build artifacts
+node_modules/
+dist/
+build/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Ignore test coverage and reports
+coverage/
+TestResults/
+*.lcov
+
+
+# Ignore NuGet packages folder
+packages/
+**/packages/
+
+# Ignore File-based indexes and cache
+/.vs/Build/
+.vs/ProjectEvaluation/
+.vs/Build.v17/
+.vs/Build/v17/
+.vs/Build/v17.*
+.vs/Build/CopilotIndices/
+.vs/Build/DesignTimeBuild/
+.vs/Build/FileContentIndex/
+.vs/Build/futdcache.v2
+
+# Ignore database and backup files
+*.db
+*.bak
+*.mdf
+*.ldf
+
+# Ignore publish profiles and secrets
+**/Properties/PublishProfiles/
+secrets.json
+
+# Ignore log folders
+/InsuranceSite.BackEnd/Log/
+
+# Local development secrets (never commit)
+/InsuranceSite.BackEnd/appsettings.Development.json
+
+# Ignore miscellaneous
+*.DS_Store
+Thumbs.db
+/scripts/EncryptCli/EncryptCli.csproj
+/scripts/EncryptCli/Program.cs
+/scripts/add-register-client-app-id.sql
+/scripts/apply-docker-secrets.ps1
+/scripts/base-migrate-partial.sql
+/scripts/base-migrate-partial2.sql
+/scripts/base-migrate-to-apimanager.sql
+/scripts/base-migrate.sql
+/scripts/encrypt-secret-temp.csx
+/scripts/identity-migrate-full.sql
+/scripts/identity-migrate.sql
+/scripts/redeploy-test-stack.sh
+/scripts/run-setup-secrets-noninteractive.py
+/scripts/start-backend-docker.ps1
+/ApiInsightHub.frontend/ApiInsightHub-React/src/mocks/browser.ts
+/ApiInsightHub.frontend/ApiInsightHub-React/src/mocks/request-management-mock-data.json
+/ApiInsightHub.frontend/ApiInsightHub-React/src/mocks/request-management-mocks.ts
+/ApiInsightHub.frontend/ApiInsightHub-React/src/mocks/requestManagement.data.ts
+/ApiInsightHub.frontend/ApiInsightHub-React/src/mocks/requestManagement.handlers.ts
+
+# InsuranceCore folder (local only)
+/InsuranceCore/

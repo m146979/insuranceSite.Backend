@@ -1,0 +1,203 @@
+#
+# Staging secrets: set GitLab CI/CD variable VALUES in Settings → CI/CD → Variables.
+# Use the same values as setup_secrets.py. Variable KEYS must match the names below.
+#
+#   setup_secrets.py key                    → GitLab CI/CD variable key
+#   JwtSettings:Secret                      → JwtSettings__Secret
+#   credentials:app:secret                  → credentials__app__secret
+#   Security:KnownProxies                   → Security__KnownProxies (comma-separated IPs of the
+#                                             reverse proxies in front of the app; REQUIRED so the
+#                                             app can trust X-Forwarded-For/-Proto safely)
+#   Security:ExposeDiagnostics              → Security__ExposeDiagnostics (optional; default false)
+#
+# Non-secret staging defaults (Email host/port/sender/corpId, MockMode off) are set in
+# Dockerfile.backend and can be overridden here if needed.
+#
+# Note: setup_secrets.py uses Windows Integrated Security for SQL. The staging Docker
+# container runs Linux — use SQL authentication connection strings in GitLab variables.
+#
+stages:
+  - build
+  - check  
+  - deploy
+
+
+build-backend:
+  stage: build
+  image: docker:25.0.3-cli
+  variables:
+    GIT_STRATEGY: fetch
+    GIT_SUBMODULE_STRATEGY: recursive  
+  tags:
+    - runner  
+    - docker
+  script:
+    - echo "Building Docker image..."
+    - VERSION=$(cat ./InsuranceSite.BackEnd/Version | tr -d '[:space:]') && VERSION=${VERSION:-$CI_PIPELINE_ID}
+    - docker build --build-arg NUGET_REPO="$PUBLIC_NUGET_REPO" -t $CI_REGISTRY_IMAGE:$VERSION-backend -f ./InsuranceSite.BackEnd/Dockerfile.backend .
+    - echo "Pushing Docker image to GitLab Registry..."
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker push $CI_REGISTRY_IMAGE:$VERSION-backend
+  rules:
+    - changes:
+        - Build.sln
+        - .gitlab-ci.yml
+        - InsuranceSite.BackEnd.CommonTest/**/*
+        - InsuranceSite.BackEnd.Persistence/**/*
+        - InsuranceSite.BackEnd.Common/**/*
+        - InsuranceSite.BackEnd.Domain/**/*
+        - InsuranceSite.BackEnd.Application/**/*
+        - InsuranceSite.BackEnd.Infrastructure/**/*
+        - InsuranceSite.BackEnd/**/*
+        - InsuranceSite.BackEnd/Dockerfile.backend
+    - when: never    
+
+
+sonarqube-check-backend:
+  stage: check
+  tags:
+    - runner  
+    - docker
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    DOTNET_SYSTEM_NET_HTTP_USESOCKETSHTTPHANDLER: 0    
+    GIT_DEPTH: "0"
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  cache:
+    policy: pull-push
+    key: "${CI_COMMIT_REF_SLUG}-sonar"
+    paths:
+      - .sonar/cache
+      - .dotnet/tools
+  before_script:
+    - dotnet tool install --global dotnet-sonarscanner
+    - export PATH="$PATH:$HOME/.dotnet/tools"
+  script: 
+    - dotnet sonarscanner begin 
+        /k:"apiinsighthub" 
+        /d:sonar.token="$SONAR_TOKEN" 
+        /d:sonar.host.url="$SONAR_HOST_URL"
+        /d:sonar.scanner.validateServerCertificate=false
+        /d:sonar.cs.opencover.reportsPaths=TestResults/**/coverage.opencover.xml
+    - dotnet build InsuranceSite.BackEnd.sln --no-incremental
+    - dotnet test InsuranceSite.BackEnd.sln --no-build --collect:"XPlat Code Coverage" --settings coverlet.runsettings.xml --results-directory TestResults
+    - dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - when: never    
+
+
+
+build-frontend:
+  stage: build
+  image: docker:25.0.3-cli
+  variables:
+    GIT_STRATEGY: fetch
+    GIT_SUBMODULE_STRATEGY: recursive  
+  tags:
+    - runner  
+    - docker
+  script:
+    - echo "Building Docker image..."
+    - VERSION=$(cat ./ApiInsightHub.frontend/ApiInsightHub-React/Version | tr -d '[:space:]') && VERSION=${VERSION:-$CI_PIPELINE_ID}
+    - docker build -t $CI_REGISTRY_IMAGE:$VERSION-frontend -f ./ApiInsightHub.frontend/ApiInsightHub-React/Dockerfile.frontend ./ApiInsightHub.frontend/ApiInsightHub-React            
+    - echo "Pushing Docker image to GitLab Registry..."
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker push $CI_REGISTRY_IMAGE:$VERSION-frontend
+  rules:
+    - changes:
+        - Build.sln
+        - .gitlab-ci.yml        
+        - ApiInsightHub.frontend/ApiInsightHub-React/**/*
+    - when: never    
+
+
+deploy-backend:
+  stage: deploy
+  tags:
+    - runner
+    - shell
+  variables:
+    DEPLOY_APP_ENV: Staging
+    MockMode__Enabled: "false"
+  environment:
+    name: staging-backend
+    url: https://binesh-api.iraneit.dev/
+  script:
+    - echo "Deploying staging backend container..."
+    - VERSION=$(cat ./InsuranceSite.BackEnd/Version | tr -d '[:space:]') && VERSION=${VERSION:-$CI_PIPELINE_ID}
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker pull $CI_REGISTRY_IMAGE:$VERSION-backend
+    - docker stop binesh-api || true
+    - docker rm binesh-api || true
+    - |
+      docker run \
+        -v /app/dataprotection-keys:/app/dataprotection-keys \
+        -d -p 1010:8080 \
+        --name binesh-api \
+        -e ASPNETCORE_ENVIRONMENT="$DEPLOY_APP_ENV" \
+        -e MockMode__Enabled="$MockMode__Enabled" \
+        -e JwtSettings__Secret="$JwtSettings__Secret" \
+        -e credentials__app__secret="$credentials__app__secret" \
+        -e credentials__serviceJob__password="$credentials__serviceJob__password" \
+        -e Security__KnownProxies="$Security__KnownProxies" \
+        -e Email__Sender="${Email__Sender:-binesh@iraneit.com}" \
+        -e Email__Password="$Email__Password" \
+        -e Email__Host="${Email__Host:-mail.iraneit.com}" \
+        -e Email__Port="${Email__Port:-587}" \
+        -e Email__FanavaaranCorpId="${Email__FanavaaranCorpId:-0}" \
+        -e Security__KnownProxies="$Security__KnownProxies" \
+        -e Origins__Urls="${Origins__Urls:-https://binesh.iraneit.dev,https://localhost:3000}" \
+        -e Authentication__CookieDomain="${Authentication__CookieDomain:-.iraneit.dev}" \
+        -e ApiManagerUrl="${ApiManagerUrl:-https://eit-webapp01.iraneit.com/EitApiManager_v11/api}" \
+        -e ApiManager__ContractId="${ApiManager__ContractId:-2}" \
+        -e JwtSettings__Issuer="${JwtSettings__Issuer:-http://127.0.0.1:5000}" \
+        -e JwtSettings__Audience="${JwtSettings__Audience:-http://localhost:3000}" \
+        -e JwtSettings__ExpiryHours="${JwtSettings__ExpiryHours:-12}" \
+        -e credentials__app__appname="${credentials__app__appname:-Sales}" \
+        $CI_REGISTRY_IMAGE:$VERSION-backend
+  rules:
+    - changes:
+        - Build.sln
+        - .gitlab-ci.yml        
+        - InsuranceSite.BackEnd.CommonTest/**/*
+        - InsuranceSite.BackEnd.Persistence/**/*
+        - InsuranceSite.BackEnd.Common/**/*
+        - InsuranceSite.BackEnd.Domain/**/*
+        - InsuranceSite.BackEnd.Application/**/*
+        - InsuranceSite.BackEnd.Infrastructure/**/*
+        - InsuranceSite.BackEnd/**/*
+        - InsuranceSite.BackEnd/Dockerfile.backend
+    - when: never    
+
+
+
+deploy-frontend:
+  stage: deploy
+  tags:
+    - runner
+    - shell
+  environment:   
+    name: staging-frontend
+    url: https://binesh.iraneit.dev/
+  script:
+    - echo "Deploying Docker container..."
+    - VERSION=$(cat ./InsuranceSite.BackEnd/Version | tr -d '[:space:]') && VERSION=${VERSION:-$CI_PIPELINE_ID}    
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker pull $CI_REGISTRY_IMAGE:$VERSION-frontend
+    - docker stop binesh || true 
+    - docker rm binesh || true 
+    - |
+      docker run -d -p 1011:80 \
+        --add-host=host.docker.internal:host-gateway \
+        -e API_UPSTREAM="${API_UPSTREAM:-host.docker.internal:1010}" \
+        --name binesh \
+        $CI_REGISTRY_IMAGE:$VERSION-frontend
+  rules:
+    - changes:
+        - Build.sln
+        - .gitlab-ci.yml        
+        - ApiInsightHub.frontend/ApiInsightHub-React/**/*
+    - when: never    
+

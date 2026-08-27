@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <_ApplyLeakAnalyzers>false</_ApplyLeakAnalyzers>
+    <_ApplyLeakAnalyzers Condition="$(MSBuildProjectName.StartsWith('InsuranceSite.BackEnd')) or '$(MSBuildProjectName)' == 'InsuranceSite.BackEnd.Common'">true</_ApplyLeakAnalyzers>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(_ApplyLeakAnalyzers)' == 'true'">
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_ApplyLeakAnalyzers)' == 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="9.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

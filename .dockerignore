@@ -1,0 +1,31 @@
+# Keep the Docker build context lean and avoid copying sensitive/dev artifacts
+# into the image produced by `COPY . .` in Dockerfile.backend.
+
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Test projects (not needed at runtime or build of the API)
+InsuranceSite.BackEnd.ApiTest
+InsuranceSite.BackEnd.CommonTest
+InsuranceSite.BackEnd.InfrastructureTest
+
+# Build output
+**/bin
+**/obj
+*.user
+*.suo
+
+# Local secret / dev scaffolding already present in the repo root
+_r.json
+_r2.json
+_resp.json
+jwt_cookies.txt
+sw.json
+route_refs.txt
+*.ps1
+
+# Tooling / docs
+.editorconfig
+*.md
