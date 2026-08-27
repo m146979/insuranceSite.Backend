@@ -168,7 +168,7 @@ namespace InsuranceSite.BackEnd.Middlewares
             context.Request.Body.Position = 0;
 
             using var reader = new StreamReader(context.Request.Body, encoding: Encoding.UTF8, detectEncodingFromByteOrderMarks: false, bufferSize: 1024, leaveOpen: true);
-            var text = await reader.ReadToEndAsync().ConfigureAwait(false);
+            var text = await reader.ReadToEndAsync(context.RequestAborted).ConfigureAwait(false);
             context.Request.Body.Position = 0;
 
             return (SanitizeBody(text), "Captured");

@@ -99,7 +99,7 @@ namespace InsuranceSite.BackEnd.Extensions
                     });
 
                     context.Response.ContentType = MediaTypeNames.Application.Json;
-                    return context.Response.WriteAsync(result);
+            return context.Response.WriteAsync(result, context.RequestAborted);
                 }
             });
 

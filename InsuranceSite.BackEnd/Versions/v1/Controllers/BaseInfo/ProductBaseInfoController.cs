@@ -21,7 +21,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers.BaseInfo
         public async Task<IActionResult> GetProductsBaseInfo(CancellationToken cancellationToken)
         {
             var query = new ProductsBaseInfoRequest();
-            var response = await _mediator.Send<List<ProductsBaseInfoResponse>>(query).ConfigureAwait(false);
+            var response = await _mediator.Send<List<ProductsBaseInfoResponse>>(query, cancellationToken).ConfigureAwait(false);
             var responseDto = _mapper.Map<List<ProductsBaseInfoResponseDto>>(response);
             return Ok(responseDto);
         }

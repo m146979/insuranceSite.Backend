@@ -21,7 +21,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers.CodeList
         public async Task<IActionResult> GetAnsCodeList(CancellationToken cancellationToken)
         {
             var query = new AnsCodelistRequest();
-            var response = await _mediator.Send<List<AnsCodelistResponse>>(query).ConfigureAwait(false);
+            var response = await _mediator.Send<List<AnsCodelistResponse>>(query, cancellationToken).ConfigureAwait(false);
             var responseDto = _mapper.Map<List<AnsCodelistResponseDto>>(response);
             return Ok(responseDto);
         }

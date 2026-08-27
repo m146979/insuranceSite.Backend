@@ -75,7 +75,7 @@ namespace InsuranceSite.BackEnd.Middlewares
         context.Response.ContentType = "application/json; charset=utf-8";
         context.Response.StatusCode = (int)status;
 
-        await context.Response.WriteAsync(JsonSerializer.Serialize(errorResponse, jsonOptions)).ConfigureAwait(false);
+        await context.Response.WriteAsync(JsonSerializer.Serialize(errorResponse, jsonOptions), context.RequestAborted).ConfigureAwait(false);
     }
 
     private static (HttpStatusCode status, object errorPayload) GetErrorDetails(Exception exception)

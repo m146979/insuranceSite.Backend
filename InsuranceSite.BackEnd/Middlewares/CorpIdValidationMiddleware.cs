@@ -227,7 +227,7 @@ internal sealed class CorpIdValidationMiddleware : IMiddleware
             code = e.ErrorCode
         });
 
-        await context.Response.WriteAsJsonAsync(problem).ConfigureAwait(false);
+        await context.Response.WriteAsJsonAsync(problem, context.RequestAborted).ConfigureAwait(false);
     }
 
     private static async Task WriteProblemAsync(
@@ -246,6 +246,6 @@ internal sealed class CorpIdValidationMiddleware : IMiddleware
             Detail = detail
         };
 
-        await context.Response.WriteAsJsonAsync(problem).ConfigureAwait(false);
+        await context.Response.WriteAsJsonAsync(problem, context.RequestAborted).ConfigureAwait(false);
     }
 }

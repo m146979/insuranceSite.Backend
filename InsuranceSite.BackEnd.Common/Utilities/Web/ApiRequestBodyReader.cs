@@ -36,7 +36,7 @@ namespace InsuranceSite.BackEnd.Common.Utilities.Web
                     bufferSize: 2048,
                     leaveOpen: true);
 
-                var body = await reader.ReadToEndAsync().ConfigureAwait(false);
+                var body = await reader.ReadToEndAsync(CancellationToken.None).ConfigureAwait(false);
 
                 request.Body.Position = 0;
 
