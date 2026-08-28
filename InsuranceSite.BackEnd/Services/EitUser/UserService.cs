@@ -481,7 +481,7 @@ namespace InsuranceSite.BackEnd.Application.Services
                 return name;
 
             var query = new GetDeveloperCorpsRequest { CorpId = corpId };
-            query.CustomFilter = c => c.Id == corpId!;
+            query.CustomFilter = c => c.Id == corpId;
 
             var response = await _mediator.Send<List<DeveloperCorpApiResponse>>(query, cancellationToken).ConfigureAwait(false);
 

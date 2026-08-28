@@ -185,7 +185,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
             }
             else if (property.GetCustomAttribute<ODataCountAttribute>() != null)
             {
-                components.ODataParams["$count"] = valueString!.ToUpperInvariant()!;
+                components.ODataParams["$count"] = valueString.ToUpperInvariant();
             }
             else if (property.GetCustomAttribute<QueryStringParamAttribute>() != null)
             {

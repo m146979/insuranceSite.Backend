@@ -16,7 +16,7 @@ namespace Application.ExternalApiHandlers.Report
             : base(configuration, httpClientFactory, serviceProvider) { }
         protected override async Task<byte[]> ProcessRequest(PolicyEndoReportApiRequest request, CancellationToken cancellationToken) {
             ArgumentNullException.ThrowIfNull(request);
-            var baseUrl = string.Format(CultureInfo.InvariantCulture,FullDomainUrlCompositeFormat, ApiManagerUrl)!;
+            var baseUrl = string.Format(CultureInfo.InvariantCulture,FullDomainUrlCompositeFormat, ApiManagerUrl);
             var url = $"{baseUrl}/{request.ReportUrl}";
             var response = await SendHttpRequestAsync<PolicyEndoReportApiRequest, byte[]>(HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false);
             return response!;

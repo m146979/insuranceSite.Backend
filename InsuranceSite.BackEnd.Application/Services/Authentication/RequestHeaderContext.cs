@@ -80,7 +80,7 @@ namespace InsuranceSite.BackEnd.Application.Services.Authentication
 
         public string GetHeaderValueOrDefault(string key, string defaultValue = "")
         {
-            return Headers.TryGetValue(key, out var value) ? value : defaultValue!;
+            return Headers.TryGetValue(key, out var value) ? value : defaultValue;
         }
     }
     public static class RequestHeaderContextExtensions

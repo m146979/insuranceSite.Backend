@@ -45,11 +45,11 @@ internal sealed class PreAuthCountAggregationService : IPreAuthCountAggregationS
 
         var baseRequest = _mapper.Map<PreAuthCountRequest>(requestDto);
         baseRequest.FromCreateTime = adjustedFromTime;
-        baseRequest.ToCreateTime = adjustedToTime!;
+        baseRequest.ToCreateTime = adjustedToTime;
 
         var allResults = new ConcurrentBag<PreAuthCountResponse>();
 
-        var tasks = requestDto.CorpList!.Select(corpId => ProcessCorpAsync(corpId, baseRequest, intervalType, intervalValue, allResults, cancellationToken))!;
+        var tasks = requestDto.CorpList.Select(corpId => ProcessCorpAsync(corpId, baseRequest, intervalType, intervalValue, allResults, cancellationToken));
         await Task.WhenAll(tasks).ConfigureAwait(false);
 
         Log.Information("Collected {Count} total responses across all CorpIds", allResults.Count);

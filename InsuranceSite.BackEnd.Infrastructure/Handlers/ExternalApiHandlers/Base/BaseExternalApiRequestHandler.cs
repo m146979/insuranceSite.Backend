@@ -86,7 +86,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
                     foreach (var item in filteredItems)
                         addMethod?.Invoke(filteredList, new[] { item });
 
-                    return Task.FromResult((TResponse)filteredList!)!;
+                    return Task.FromResult((TResponse)filteredList);
                 }
             }
 

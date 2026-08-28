@@ -81,9 +81,9 @@ namespace InsuranceSite.BackEnd.Infrastructure.Services.Caching
                 );
             try
             {
-            var result = _cache.TryGetValue(key, out var obj) ? (T)obj! : default(T)!;
+            var result = _cache.TryGetValue(key, out var obj) ? (T)obj : default(T);
                 Log.Debug("GetAsync for key '{Key}': {Found}.", key, result is not null);
-                return Task.FromResult(result)!;
+                return Task.FromResult(result);
             }
             catch (Exception ex)
             {

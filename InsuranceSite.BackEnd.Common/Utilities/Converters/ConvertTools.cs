@@ -39,16 +39,16 @@ namespace InsuranceSite.BackEnd.Common.Utilities.Converters
                 Type type = value.GetType();
                 if (type == typeof(string) || type == typeof(Guid))
                 {
-                    result = "'" + value!.ToString()!.Replace("'", "''", StringComparison.Ordinal) + "'";
+                    result = "'" + value.ToString().Replace("'", "''", StringComparison.Ordinal) + "'";
                 }
                 else if (type == typeof(float)) result = FloatToStr((float)value);
                 else if (type == typeof(DateTime)) result = "'" + ((DateTime)value).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "'";
                 else if (type == typeof(TimeSpan)) result = "'" + value.ToString() + "'";
-                else if (type == typeof(bool)) result = (bool)value == true ? "1" : "0";
-                else if (type == typeof(byte[])) result = ByteArrayToHexString((byte[])value)!;
-                else result = value.ToString()!;
+                else if (type == typeof(bool)) result = (bool)value ? "1" : "0";
+                else if (type == typeof(byte[])) result = ByteArrayToHexString((byte[])value);
+                else result = value.ToString();
             }
-            else result = "null"!;
+            else result = "null";
             return result;
         }
         public static DbType TypeToDBType(Type type)
@@ -94,9 +94,6 @@ namespace InsuranceSite.BackEnd.Common.Utilities.Converters
                     return SqlDbType.VarChar;
             }
         }
-
-        private static readonly Dictionary<Type, NullableConverter> nullableConverters = [];
-
 
         public static byte[] FromHexString(string hexString)
         {
