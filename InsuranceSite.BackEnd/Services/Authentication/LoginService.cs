@@ -1,4 +1,5 @@
-using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Login;
+﻿using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Login;
+using InsuranceSite.BackEnd.Common.Extensions;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Token;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.Login;
 using InsuranceSite.BackEnd.Application.Services.Authentication.Interfaces;
@@ -41,9 +42,14 @@ namespace InsuranceSite.BackEnd.Services.Authentication
             _logger = logger;
         }
 
-        public async Task<IActionResult> LoginAsync(LoginRequestDto request, CancellationToken cancellationToken)
+        public Task<IActionResult> LoginAsync(LoginRequestDto request, CancellationToken cancellationToken)
         {
-    ArgumentNullException.ThrowIfNull(request);
+            ArgumentNullException.ThrowIfNull(request);
+            return LoginCoreAsync(request, cancellationToken);
+        }
+
+        private async Task<IActionResult> LoginCoreAsync(LoginRequestDto request, CancellationToken cancellationToken)
+        {
             var loginRequest = _mapper.Map<LoginRequest>(request);
 
             var loginResponse = await _mediator.Send<LoginResponse>(loginRequest, cancellationToken).ConfigureAwait(false);
@@ -73,7 +79,7 @@ namespace InsuranceSite.BackEnd.Services.Authentication
             var httpContext = _httpContextAccessor.HttpContext;
             if (httpContext != null && tokenResponse != null)
             {
-                var cookieDomain = _configuration["Authentication:CookieDomain"];
+                var cookieDomain = _configuration["Authentication:CookieDomain"].EmptyToNull();
                 var cookieName = _environment.IsDevelopment() ? "JwtToken" : "__Host-JwtToken";
                 var sessionLifetime = _configuration.GetValue<int>("Authentication:SessionLifetimeMinutes", 60);
                 var expires = DateTime.UtcNow.AddMinutes(sessionLifetime);

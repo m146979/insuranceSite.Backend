@@ -12,11 +12,13 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.EitU
 {
 
     public class UserKindsRequestHandler(IEitHttpClientFactory clientFactory, IConfiguration configuration, IServiceProvider serviceProvider)
-    : BaseExternalApiRequestHandler<UserKindsRequest, List<UserKindResponse>>(configuration, clientFactory, serviceProvider) {
+    : BaseExternalApiRequestHandler<UserKindsRequest, List<UserKindResponse>>(configuration, clientFactory, serviceProvider)
+    {
         private static readonly CompositeFormat UserKindsRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.UserKindsRoute);
-        protected override async Task<List<UserKindResponse>> ProcessRequest(UserKindsRequest request, CancellationToken cancellationToken) {
+        protected override async Task<List<UserKindResponse>> ProcessRequest(UserKindsRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,UserKindsRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, UserKindsRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<UserKindsRequest, List<UserKindResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false) ?? [];
         }

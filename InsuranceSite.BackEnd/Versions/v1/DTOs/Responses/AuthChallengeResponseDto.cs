@@ -1,6 +1,6 @@
-namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses
+﻿namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses
 {
-    internal class AuthChallengeResponseDto
+    public class AuthChallengeResponseDto
     {
         public string Challenge { get; set; } = string.Empty;
         public int Difficulty { get; set; }

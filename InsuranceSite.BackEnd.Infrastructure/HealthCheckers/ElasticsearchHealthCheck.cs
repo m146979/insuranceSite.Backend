@@ -36,6 +36,12 @@ namespace InsuranceSite.BackEnd.Infrastructure.HealthChecks
         public async Task<HealthCheckResult> CheckHealthAsync(
             HealthCheckContext context, CancellationToken cancellationToken = default)
         {
+            if (string.IsNullOrWhiteSpace(_options.Uri) ||
+                !Uri.TryCreate(_options.Uri, UriKind.Absolute, out _))
+            {
+                return HealthCheckResult.Degraded("Elasticsearch URI is not configured (ElasticConfiguration:Uri is missing or invalid).");
+            }
+
             try
             {
                 using var response = await _httpClient.GetAsync($"{_options.Uri.TrimEnd('/')}/_cluster/health", cancellationToken).ConfigureAwait(false);

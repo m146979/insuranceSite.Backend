@@ -20,7 +20,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Life
         protected override async Task<byte[]> ProcessRequest(GetCommitmentsReportRequest request, CancellationToken cancellationToken)
         {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,GetCommitmentsReportCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, GetCommitmentsReportCompositeFormat, baseUrl);
             return (await SendHttpRequestAsync<GetCommitmentsReportRequest, byte[]>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false))
                 ?? [];

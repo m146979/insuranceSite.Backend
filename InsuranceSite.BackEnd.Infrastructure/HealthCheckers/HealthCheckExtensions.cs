@@ -12,6 +12,8 @@ namespace InsuranceSite.BackEnd.Extensions
     public static class HealthCheckExtensions
     {
         private static readonly JsonSerializerOptions s_indentedOptions = new JsonSerializerOptions { WriteIndented = true };
+        private static readonly string[] s_tags = new[] { "elasticsearch", "services" };
+
         public static IServiceCollection AddCustomHealthChecks(this IServiceCollection services,
             IConfiguration configuration)
         {
@@ -34,7 +36,8 @@ namespace InsuranceSite.BackEnd.Extensions
             }
 
             var enableElasticsearch = configuration.GetValue<bool>("HealthChecks:Elasticsearch:Enabled", false);
-            if (enableElasticsearch)
+            var elasticsearchUri = configuration["ElasticConfiguration:Uri"];
+            if (enableElasticsearch && Uri.TryCreate(elasticsearchUri, UriKind.Absolute, out _))
             {
                 try
                 {
@@ -47,7 +50,7 @@ namespace InsuranceSite.BackEnd.Extensions
                     healthChecksBuilder.AddCheck<ElasticsearchHealthCheck>(
                         "elasticsearch",
                         failureStatus: HealthStatus.Degraded,
-                        tags: new[] { "elasticsearch", "services" });
+                        tags: s_tags);
                 }
                 catch (Exception)
                 {
@@ -99,7 +102,7 @@ namespace InsuranceSite.BackEnd.Extensions
                     });
 
                     context.Response.ContentType = MediaTypeNames.Application.Json;
-            return context.Response.WriteAsync(result, context.RequestAborted);
+                    return context.Response.WriteAsync(result, context.RequestAborted);
                 }
             });
 

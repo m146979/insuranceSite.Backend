@@ -1,75 +1,50 @@
 ﻿using Xunit;
 
-
 using InsuranceSite.BackEnd.Common.Utilities.Converters;
 
-public class EncryptionToolsTest
+namespace InsuranceSite.BackEnd.CommonTest.Utilities
 {
-    private const string TestEncryptionKey = "xfPkIXQsypos6PFshnVHlL+bSZrkEePQ1pigBvGMcfg=";
-
-    public EncryptionToolsTest()
+    public class EncryptionToolsTest
     {
-        Environment.SetEnvironmentVariable("APIINSIGHTHUB_ENCRYPTION_KEY", TestEncryptionKey);
-    }
+        [Fact]
+        public void Encrypt_ThenDecrypt_RoundTrips()
+        {
+            const string plain = "auth-token-12345";
+            var cipher = EncryptionTools.EncryptData(plain);
+            Assert.NotEqual(plain, cipher);
+            Assert.Equal(plain, EncryptionTools.DecryptData(cipher));
+        }
 
-    [Fact]
-    public void EncryptData_ValidInput_ReturnsEncryptedString()
-    {
-        // Arrange
-        string input = "Bb!$#56s#db09%D";
+        [Fact]
+        public void Encrypt_GeneratesRandomizedIv_EachCallDiffers()
+        {
+            var a = EncryptionTools.EncryptData("same-input");
+            var b = EncryptionTools.EncryptData("same-input");
+            Assert.NotEqual(a, b);
+            Assert.Equal("same-input", EncryptionTools.DecryptData(a));
+            Assert.Equal("same-input", EncryptionTools.DecryptData(b));
+        }
 
-        // Act
-        string encryptedString = EncryptionTools.EncryptData(input);
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void EncryptData_NullOrEmpty_Throws(string input)
+        {
+            Assert.Throws<System.ArgumentNullException>(() => EncryptionTools.EncryptData(input!));
+        }
 
-        // Assert
-        Assert.NotEmpty(encryptedString);
-        Assert.NotEqual(input, encryptedString);
-    }
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void DecryptData_NullOrEmpty_Throws(string input)
+        {
+            Assert.Throws<System.ArgumentNullException>(() => EncryptionTools.DecryptData(input!));
+        }
 
-    [Fact]
-    public void DecryptData_ValidInput_ReturnsDecryptedString()
-    {
-        // Arrange
-        string input = "Hello, World!";
-
-        string encryptedString = EncryptionTools.EncryptData(input);
-
-        // Act
-        string decryptedString = EncryptionTools.DecryptData(encryptedString);
-
-        // Assert
-        Assert.NotEmpty(decryptedString);
-    }
-
-    [Fact]
-    public void EncryptData_NullInput_ThrowsArgumentNullException()
-    {
-        // Act and Assert
-        Assert.Throws<ArgumentNullException>(() => EncryptionTools.EncryptData(null!));
-    }
-
-    [Fact]
-    public void DecryptData_NullInput_ThrowsArgumentNullException()
-    {
-        // Act and Assert
-        Assert.Throws<ArgumentNullException>(() => EncryptionTools.DecryptData(null!));
-    }
-
-    [Fact]
-    public void EncryptData_EmptyInput_ReturnsEmptyString()
-    {
-        // Arrange
-        string input = string.Empty;
-
-
-        //act and Assert
-        Assert.Throws<ArgumentNullException>(() => EncryptionTools.EncryptData(input));
-    }
-
-    [Fact]
-    public void DecryptData_EmptyInput_ReturnsEmptyString()
-    {
-        // Act and Assert
-        Assert.Throws<ArgumentNullException>(() => EncryptionTools.DecryptData(string.Empty));
+        [Fact]
+        public void DecryptData_TooShort_ThrowsCryptographicException()
+        {
+            Assert.Throws<System.Security.Cryptography.CryptographicException>(() => EncryptionTools.DecryptData("0011"));
+        }
     }
 }

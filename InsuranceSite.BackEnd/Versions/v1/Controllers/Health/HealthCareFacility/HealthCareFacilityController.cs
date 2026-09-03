@@ -1,4 +1,4 @@
-using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.EitUsers;
+﻿using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.EitUsers;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Health.PreAuth;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.InsuranceCorps;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.BaseInfo.EitUsers;
@@ -16,7 +16,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers.Health.HealthCareFacilit
 {
     [Route("api/v{version:apiVersion}/[controller]")]
     [EitAuthorize]
-    internal class HealthCareFacilityController : EitBaseController
+    public class HealthCareFacilityController : EitBaseController
     {
         private readonly IHealthCareFacilityUserService _healthCareFacilityUserService;
 

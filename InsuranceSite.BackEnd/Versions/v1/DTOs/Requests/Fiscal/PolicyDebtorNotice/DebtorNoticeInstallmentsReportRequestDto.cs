@@ -1,6 +1,6 @@
-namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.Fiscal.PolicyDebtorNotice
+﻿namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.Fiscal.PolicyDebtorNotice
 {
-    internal class DebtorNoticeInstallmentsReportRequestDto
+    public class DebtorNoticeInstallmentsReportRequestDto
     {
         public int? PolicyId { get; set; }
         public int? CustomerId { get; set; }

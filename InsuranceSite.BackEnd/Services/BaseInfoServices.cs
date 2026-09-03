@@ -1,15 +1,15 @@
-using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.BaseInfo.App;
+﻿using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.BaseInfo.App;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.Codelist.App;
 using InsuranceSite.BackEnd.Common.Constants;
 
 
 namespace InsuranceSite.BackEnd.Services
 {
-    internal interface IBaseInfoServices
+    public interface IBaseInfoServices
     {
         Task<List<ProviderAppBaseInfoResponse>> GetWebApps(int? corpId, CancellationToken cancellationToken);
     }
-    internal class BaseInfoServices: IBaseInfoServices
+    internal class BaseInfoServices : IBaseInfoServices
     {
         private readonly IMediator _mediator;
 

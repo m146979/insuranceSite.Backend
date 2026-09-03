@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace InsuranceSite.BackEnd.Services.Authentication
 {
     public interface ILoginService
-{
-    Task<IActionResult> LoginAsync(LoginRequestDto request, CancellationToken cancellationToken);
-}
+    {
+        Task<IActionResult> LoginAsync(LoginRequestDto request, CancellationToken cancellationToken);
+    }
 
 }

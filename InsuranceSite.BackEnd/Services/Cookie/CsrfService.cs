@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.Antiforgery;
+﻿using Microsoft.AspNetCore.Antiforgery;
+using InsuranceSite.BackEnd.Common.Extensions;
 
 namespace InsuranceSite.BackEnd.Application.Services
 {
@@ -28,7 +29,7 @@ namespace InsuranceSite.BackEnd.Application.Services
         {
             ArgumentNullException.ThrowIfNull(context);
             var tokens = _antiforgery.GetAndStoreTokens(context);
-            var cookieDomain = _configuration["Authentication:CookieDomain"];
+            var cookieDomain = _configuration["Authentication:CookieDomain"].EmptyToNull();
             var sessionLifetime = _configuration.GetValue<int>("Authentication:SessionLifetimeMinutes", 60);
 
             // SECURITY: XSRF-TOKEN is HttpOnly=false by design (the SPA reads it for the double-submit

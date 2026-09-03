@@ -11,12 +11,14 @@ using Microsoft.Extensions.Configuration;
 namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.BaseInfo.Product
 {
     public class ProductsBaseInfoRequestHandler(IEitHttpClientFactory httpClientFactory, IConfiguration configuration, IServiceProvider serviceProvider)
-        : BaseExternalApiRequestHandler<ProductsBaseInfoRequest, List<ProductsBaseInfoResponse>>(configuration, httpClientFactory, serviceProvider) {
-            private static readonly CompositeFormat ProductsBaseInfoRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.ProductsBaseInfoRoute);
+        : BaseExternalApiRequestHandler<ProductsBaseInfoRequest, List<ProductsBaseInfoResponse>>(configuration, httpClientFactory, serviceProvider)
+    {
+        private static readonly CompositeFormat ProductsBaseInfoRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.ProductsBaseInfoRoute);
 
-        protected override async Task<List<ProductsBaseInfoResponse>> ProcessRequest(ProductsBaseInfoRequest request, CancellationToken cancellationToken) {
+        protected override async Task<List<ProductsBaseInfoResponse>> ProcessRequest(ProductsBaseInfoRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,ProductsBaseInfoRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, ProductsBaseInfoRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<ProductsBaseInfoRequest, List<ProductsBaseInfoResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
                 ?? [];

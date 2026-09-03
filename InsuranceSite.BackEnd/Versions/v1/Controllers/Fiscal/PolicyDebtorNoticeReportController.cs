@@ -1,4 +1,4 @@
-using InsuranceSite.BackEnd.Services.Fiscal;
+﻿using InsuranceSite.BackEnd.Services.Fiscal;
 using InsuranceSite.BackEnd.Versions.v1.Controllers.Base;
 using InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.Fiscal.PolicyDebtorNotice;
 using MapsterMapper;
@@ -9,7 +9,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers.Fiscal
 {
     [Route("api/v{version:apiVersion}/[controller]")]
     [EitAuthorize]
-    internal class PolicyDebtorNoticeReportController : EitBaseController
+    public class PolicyDebtorNoticeReportController : EitBaseController
     {
         private readonly IPolicyDebtorNoticeReportService _policyDebtorNoticeReportService;
 
@@ -22,20 +22,33 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers.Fiscal
         }
 
         [HttpGet("report/debtor-notice-installments")]
-        public async Task<IActionResult> GetDebtorNoticeInstallmentsReport(
+        public Task<IActionResult> GetDebtorNoticeInstallmentsReport(
             [FromQuery] DebtorNoticeInstallmentsReportRequestDto request,
             CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(request);
             if (request.PolicyId == null || request.CustomerId == null || request.DebtorNoticeId == null)
             {
-                return new BadRequestObjectResult(new { message = "PolicyId, CustomerId and DebtorNoticeId are required" });
+                return Task.FromResult<IActionResult>(new BadRequestObjectResult(new { message = "PolicyId, CustomerId and DebtorNoticeId are required" }));
             }
 
-            return await _policyDebtorNoticeReportService.GetDebtorNoticeInstallmentsReportAsync(
+            return GetDebtorNoticeInstallmentsReportCoreAsync(
                 request.PolicyId.Value,
                 request.CustomerId.Value,
                 request.DebtorNoticeId.Value,
+                cancellationToken);
+        }
+
+        private async Task<IActionResult> GetDebtorNoticeInstallmentsReportCoreAsync(
+            int policyId,
+            int customerId,
+            int debtorNoticeId,
+            CancellationToken cancellationToken)
+        {
+            return await _policyDebtorNoticeReportService.GetDebtorNoticeInstallmentsReportAsync(
+                policyId,
+                customerId,
+                debtorNoticeId,
                 cancellationToken).ConfigureAwait(false);
         }
     }

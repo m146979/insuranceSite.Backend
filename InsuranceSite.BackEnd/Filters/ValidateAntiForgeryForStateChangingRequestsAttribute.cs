@@ -6,52 +6,57 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace InsuranceSite.BackEnd.Filters
 {
-[AttributeUsage(AttributeTargets.Method | AttributeTargets.Class)]
-internal sealed class ValidateAntiForgeryForStateChangingRequestsAttribute : Attribute, IAsyncAuthorizationFilter
-{
-    public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
+    [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class)]
+    internal sealed class ValidateAntiForgeryForStateChangingRequestsAttribute : Attribute, IAsyncAuthorizationFilter
     {
-        ArgumentNullException.ThrowIfNull(context);
-
-        var httpContext = context.HttpContext;
-        var httpMethod = httpContext.Request.Method;
-        if (httpContext.ShouldSkipSecurityValidation())
+        public Task OnAuthorizationAsync(AuthorizationFilterContext context)
         {
-            return;
+            ArgumentNullException.ThrowIfNull(context);
+
+            var httpContext = context.HttpContext;
+            var httpMethod = httpContext.Request.Method;
+            if (httpContext.ShouldSkipSecurityValidation())
+            {
+                return Task.CompletedTask;
+            }
+
+            return OnAuthorizationCoreAsync(context, httpContext, httpMethod);
         }
 
-        if (httpMethod == "POST" || httpMethod == "PUT" || httpMethod == "DELETE" || httpMethod == "PATCH")
+        private static async Task OnAuthorizationCoreAsync(AuthorizationFilterContext context, HttpContext httpContext, string httpMethod)
         {
-            var endpoint = httpContext.GetEndpoint();
-            if (endpoint != null)
+            if (httpMethod == "POST" || httpMethod == "PUT" || httpMethod == "DELETE" || httpMethod == "PATCH")
             {
-                var ignoreAntiforgeryMetadata = endpoint.Metadata
-                    .GetMetadata<Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryTokenAttribute>();
-
-                if (ignoreAntiforgeryMetadata != null)
+                var endpoint = httpContext.GetEndpoint();
+                if (endpoint != null)
                 {
-                    return;
+                    var ignoreAntiforgeryMetadata = endpoint.Metadata
+                        .GetMetadata<Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryTokenAttribute>();
+
+                    if (ignoreAntiforgeryMetadata != null)
+                    {
+                        return;
+                    }
                 }
-            }
 
-            var antiforgery = httpContext.RequestServices.GetRequiredService<IAntiforgery>();
+                var antiforgery = httpContext.RequestServices.GetRequiredService<IAntiforgery>();
 
-            try
-            {
-                await antiforgery.ValidateRequestAsync(httpContext).ConfigureAwait(false);
-            }
-            catch (AntiforgeryValidationException)
-            {
-                context.Result = new BadRequestObjectResult(new
+                try
                 {
-                    title = "خطای اعتبارسنجی امنیتی",
-                    status = StatusCodes.Status400BadRequest,
-                    error = "توکن امنیتی (XSRF) نامعتبر یا منقضی شده است",
-                    correlationId = httpContext.TraceIdentifier
-                });
+                    await antiforgery.ValidateRequestAsync(httpContext).ConfigureAwait(false);
+                }
+                catch (AntiforgeryValidationException)
+                {
+                    context.Result = new BadRequestObjectResult(new
+                    {
+                        title = "خطای اعتبارسنجی امنیتی",
+                        status = StatusCodes.Status400BadRequest,
+                        error = "توکن امنیتی (XSRF) نامعتبر یا منقضی شده است",
+                        correlationId = httpContext.TraceIdentifier
+                    });
+                }
             }
         }
     }
-}
 
 }

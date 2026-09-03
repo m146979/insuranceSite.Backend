@@ -43,9 +43,9 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Queries.He
 
             return intervalType switch
             {
-                0 => interval >= 15 && interval <= 59, 
-                1 => interval >= 1 && interval <= 24,  
-                2 => interval >= 1 && interval <= 366,  
+                0 => interval >= 15 && interval <= 59,
+                1 => interval >= 1 && interval <= 24,
+                2 => interval >= 1 && interval <= 366,
                 _ => false
             };
         }

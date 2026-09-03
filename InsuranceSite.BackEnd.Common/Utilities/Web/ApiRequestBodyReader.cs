@@ -17,11 +17,16 @@ namespace InsuranceSite.BackEnd.Common.Utilities.Web
                 path.Contains(route, StringComparison.OrdinalIgnoreCase));
         }
 
-        public async Task<string> ReadBodyAsync(HttpContext context)
+        public Task<string> ReadBodyAsync(HttpContext context)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            return ReadBodyCoreAsync(context);
+        }
+
+        private static async Task<string> ReadBodyCoreAsync(HttpContext context)
         {
             try
             {
-                ArgumentNullException.ThrowIfNull(context);
                 var request = context.Request;
 
                 if (request.ContentLength == null || request.ContentLength == 0)

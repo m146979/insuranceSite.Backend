@@ -1,9 +1,9 @@
-using InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.BaseResponses;
+﻿using InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.BaseResponses;
 using System.Collections.ObjectModel;
 
 namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.EitUsers
 {
-    internal class UserKindResponseDto : BaseResponseDto
+    public class UserKindResponseDto : BaseResponseDto
     {
         public int ChangedBy { get; set; }
         public DateTime ChangedOn { get; set; }
@@ -16,7 +16,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.EitUsers
         public Collection<RoleFeaturePermissionDto> RoleFeaturePermissionList { get; } = [];
     }
 
-    internal class RoleFeaturePermissionDto
+    public class RoleFeaturePermissionDto
     {
         public int AllEntityKindsAreAllowed { get; set; }
         public int ChangedBy { get; set; }

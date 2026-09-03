@@ -14,9 +14,16 @@ using System.Linq;
 namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.DynamicReport
 {
     public class DynamicReportRequestHandler(IEitHttpClientFactory httpClientFactory, IConfiguration configuration, IServiceProvider serviceProvider)
-            : BaseExternalApiRequestHandler<GetRawDynamicReportRequest, RawDynamicReportResponse>(configuration, httpClientFactory, serviceProvider) {
-        protected override async Task<RawDynamicReportResponse> ProcessRequest(GetRawDynamicReportRequest request, CancellationToken cancellationToken) {
+            : BaseExternalApiRequestHandler<GetRawDynamicReportRequest, RawDynamicReportResponse>(configuration, httpClientFactory, serviceProvider)
+    {
+        protected override Task<RawDynamicReportResponse> ProcessRequest(GetRawDynamicReportRequest request, CancellationToken cancellationToken)
+        {
             ArgumentNullException.ThrowIfNull(request);
+            return ProcessRequestAsync(request, cancellationToken);
+        }
+
+        private async Task<RawDynamicReportResponse> ProcessRequestAsync(GetRawDynamicReportRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
             var fullUrl = $"{baseUrl}/{ApiManagerRoutes.BaseUrl}/{request.ApiUrl}";
 

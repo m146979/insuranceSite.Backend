@@ -11,11 +11,13 @@ using Microsoft.Extensions.Configuration;
 namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.InsuranceCorps
 {
     public class GlobalInsuranceCorpsRequestHandler(IEitHttpClientFactory httpClientFactory, IConfiguration configuration, IServiceProvider serviceProvider)
-        : BaseExternalApiRequestHandler<GlobalInsuranceCorpsRequest, List<GlobalInsuranceCorpsResponse>>(configuration, httpClientFactory, serviceProvider) {
-            private static readonly CompositeFormat GlobalInsuranceCorpsRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.GlobalInsuranceCorpsRoute);
-        protected override async Task<List<GlobalInsuranceCorpsResponse>> ProcessRequest(GlobalInsuranceCorpsRequest request, CancellationToken cancellationToken) {
+        : BaseExternalApiRequestHandler<GlobalInsuranceCorpsRequest, List<GlobalInsuranceCorpsResponse>>(configuration, httpClientFactory, serviceProvider)
+    {
+        private static readonly CompositeFormat GlobalInsuranceCorpsRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.GlobalInsuranceCorpsRoute);
+        protected override async Task<List<GlobalInsuranceCorpsResponse>> ProcessRequest(GlobalInsuranceCorpsRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,GlobalInsuranceCorpsRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, GlobalInsuranceCorpsRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<GlobalInsuranceCorpsRequest, List<GlobalInsuranceCorpsResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
                 ?? [];

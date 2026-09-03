@@ -38,6 +38,9 @@ namespace InsuranceSite.BackEnd.Services.Authentication
             try
             {
                 var handler = new JwtSecurityTokenHandler();
+                // Keep the original JWT claim types (e.g. "unique_name"); the default inbound
+                // mapping would rename them to ClaimTypes.* and break FindFirst lookups below.
+                handler.MapInboundClaims = false;
                 var jwtSettings = _configuration.GetSection("JwtSettings");
                 var key = System.Text.Encoding.UTF8.GetBytes(jwtSettings["Secret"]!);
 

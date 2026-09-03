@@ -17,15 +17,24 @@ public class GetClientAppByIdRequestHandler
         IEitHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         IServiceProvider serviceProvider)
-        : base(configuration, httpClientFactory, serviceProvider) {
+        : base(configuration, httpClientFactory, serviceProvider)
+    {
     }
 
-    protected override async Task<ClientAppApiResponse> ProcessRequest(
+    protected override Task<ClientAppApiResponse> ProcessRequest(
         GetClientAppByIdRequest request,
-        CancellationToken cancellationToken) {
-            ArgumentNullException.ThrowIfNull(request);
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return ProcessRequestAsync(request, cancellationToken);
+    }
+
+    private async Task<ClientAppApiResponse> ProcessRequestAsync(
+        GetClientAppByIdRequest request,
+        CancellationToken cancellationToken)
+    {
         var baseUrl = (ApiManagerUrl);
-        var fullUrl = string.Format(CultureInfo.InvariantCulture,GetClientAppRouteCompositeFormat, baseUrl, request.ClientAppId);
+        var fullUrl = string.Format(CultureInfo.InvariantCulture, GetClientAppRouteCompositeFormat, baseUrl, request.ClientAppId);
 
         return await SendHttpRequestAsync<GetClientAppByIdRequest, ClientAppApiResponse>(
             HttpMethod.Get, fullUrl, request, cancellationToken).ConfigureAwait(false)

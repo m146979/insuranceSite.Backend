@@ -1,4 +1,4 @@
-using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Codelist.Ans;
+﻿using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Codelist.Ans;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.Codelist;
 using InsuranceSite.BackEnd.Versions.v1.Controllers.Base;
 using InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.Codelist;
@@ -10,7 +10,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers.CodeList
 {
     [Route("api/v{version:apiVersion}/global/code-list")]
     [EitAuthorize]
-    internal class GlobalCodeListController : EitBaseController
+    public class GlobalCodeListController : EitBaseController
     {
         public GlobalCodeListController(IMediator mediator, IMapper mapper) : base(mediator, mapper)
         {

@@ -3,39 +3,41 @@ namespace InsuranceSite.BackEnd.Infrastructure.Mock;
 /// <summary>
 /// Resolves mock user corp/role metadata for JIRA Playwright scenarios and dev login.
 /// </summary>
-public static class MockUserProfiles
-{
+    public static class MockUserProfiles
+    {
         private const string AdminRoleConst = "Admin";
-    public static int ResolveCorpId(string? username)
-    {
-        if (string.IsNullOrWhiteSpace(username))
-            return 1;
-
-        var key = username.Trim().ToUpperInvariant();
-
-        return key switch
+        public static int ResolveCorpId(string? username)
         {
-            "dingbinesh_apimanager46" or "fanavaran" => 0,
-            "dingbinesh_apimanager21" => 101,
-            "mockuser" or "generalsupport" => 1,
-            _ => 1
-        };
-    }
+            if (string.IsNullOrWhiteSpace(username))
+                return 1;
 
-    public static bool IsFanavaran(string? username) => ResolveCorpId(username) == 0;
+            // Keys are compared against the upper-cased username, so the pattern
+            // literals must be upper-case too (case-insensitive matching by contract).
+            var key = username.Trim().ToUpperInvariant();
 
-    public static string[] ResolveRoles(string? username)
-    {
-        if (string.IsNullOrWhiteSpace(username))
-            return [AdminRoleConst];
+            return key switch
+            {
+                "DINGBINESH_APIMANAGER46" or "FANAVARAN" => 0,
+                "DINGBINESH_APIMANAGER21" => 101,
+                "MOCKUSER" or "GENERALSUPPORT" => 1,
+                _ => 1
+            };
+        }
 
-        var key = username.Trim().ToUpperInvariant();
+        public static bool IsFanavaran(string? username) => ResolveCorpId(username) == 0;
 
-        return key switch
+        public static string[] ResolveRoles(string? username)
         {
-            "dingbinesh_apimanager46" or "fanavaran" => [AdminRoleConst, "EITSupportUser"],
-            "generalsupport" => [AdminRoleConst, "EITSupportUser", "GeneralSupport"],
-            _ => [AdminRoleConst]
-        };
+            if (string.IsNullOrWhiteSpace(username))
+                return [AdminRoleConst];
+
+            var key = username.Trim().ToUpperInvariant();
+
+            return key switch
+            {
+                "DINGBINESH_APIMANAGER46" or "FANAVARAN" => [AdminRoleConst, "EITSupportUser"],
+                "GENERALSUPPORT" => [AdminRoleConst, "EITSupportUser", "GeneralSupport"],
+                _ => [AdminRoleConst]
+            };
+        }
     }
-}

@@ -1,6 +1,6 @@
-namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.EitUsers
+﻿namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.EitUsers
 {
-    internal class SessionResponseDto
+    public class SessionResponseDto
     {
         public int ClientAppInfo { get; set; }
         public int Id { get; set; }

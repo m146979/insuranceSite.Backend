@@ -281,7 +281,7 @@ builder.Services.AddRateLimiter(options =>
     options.OnRejected = async (context, token) =>
     {
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
-            context.HttpContext.Response.Headers["Retry-After"] = ((int)retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+            context.HttpContext.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
 
         context.HttpContext.Response.ContentType = "application/json; charset=utf-8";
         context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
@@ -471,12 +471,12 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
     app.Use(async (context, next) =>
     {
-        context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-        context.Response.Headers["X-Frame-Options"] = "DENY";
-        context.Response.Headers["X-XSS-Protection"] = "1; mode=block";
+        context.Response.Headers.XContentTypeOptions = "nosniff";
+        context.Response.Headers.XFrameOptions = "DENY";
+        context.Response.Headers.XXSSProtection = "1; mode=block";
         context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
         context.Response.Headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()";
-        context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+        context.Response.Headers.StrictTransportSecurity = "max-age=31536000; includeSubDomains";
         await next().ConfigureAwait(false);
     });
 }
@@ -597,10 +597,18 @@ app.MapControllers();
 
 try
 {
-    app.Run();
+    await app.RunAsync();
 }
 finally
 {
-    Log.CloseAndFlush();
+    await Log.CloseAndFlushAsync();
+}
+
+// Exposed so test projects can use WebApplicationFactory<Program> for integration tests.
+public partial class Program
+{
+    protected Program()
+    {
+    }
 }
 

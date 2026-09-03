@@ -11,15 +11,17 @@ using Microsoft.Extensions.Configuration;
 namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.BaseInfo.App
 {
     public class ProviderAppBaseInfoRequestHandler(IEitHttpClientFactory httpClientFactory, IConfiguration configuration, IServiceProvider serviceProvider)
-        : BaseExternalApiRequestHandler<ProviderAppBaseInfoRequest, List<ProviderAppBaseInfoResponse>>(configuration, httpClientFactory, serviceProvider) {
-            private static readonly CompositeFormat GetProviderAppsRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.GetProviderAppsRoute);
-        protected override async Task<List<ProviderAppBaseInfoResponse>> ProcessRequest(ProviderAppBaseInfoRequest request, CancellationToken cancellationToken) {
-                var baseUrl = (ApiManagerUrl);
-                var url = string.Format(CultureInfo.InvariantCulture,GetProviderAppsRouteCompositeFormat, baseUrl);
-                return await SendHttpRequestAsync<ProviderAppBaseInfoRequest, List<ProviderAppBaseInfoResponse>>(
-                    HttpMethod.Post, url, request, cancellationToken).ConfigureAwait(false)
-                    ?? [];
-            }
+        : BaseExternalApiRequestHandler<ProviderAppBaseInfoRequest, List<ProviderAppBaseInfoResponse>>(configuration, httpClientFactory, serviceProvider)
+    {
+        private static readonly CompositeFormat GetProviderAppsRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.GetProviderAppsRoute);
+        protected override async Task<List<ProviderAppBaseInfoResponse>> ProcessRequest(ProviderAppBaseInfoRequest request, CancellationToken cancellationToken)
+        {
+            var baseUrl = (ApiManagerUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, GetProviderAppsRouteCompositeFormat, baseUrl);
+            return await SendHttpRequestAsync<ProviderAppBaseInfoRequest, List<ProviderAppBaseInfoResponse>>(
+                HttpMethod.Post, url, request, cancellationToken).ConfigureAwait(false)
+                ?? [];
+        }
 
     }
 }

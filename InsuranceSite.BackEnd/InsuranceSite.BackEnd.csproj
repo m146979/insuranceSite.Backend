@@ -59,4 +59,8 @@
 		<Folder Include="Versions\v1\DTOs\Requests\Codelist\Ans\" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="InsuranceSite.BackEnd.ApiTest" />
+	</ItemGroup>
+
 </Project>

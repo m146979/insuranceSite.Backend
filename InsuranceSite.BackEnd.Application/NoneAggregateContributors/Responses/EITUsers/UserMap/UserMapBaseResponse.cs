@@ -1,6 +1,6 @@
 ﻿namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.EITUsers.UserMap
 {
-    public class UserMapBaseResponse: BaseResponse
+    public class UserMapBaseResponse : BaseResponse
     {
         public int Id { get; set; }
         public int APIUserId { get; set; }

@@ -14,11 +14,13 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Heal
         IConfiguration configuration,
         IEitHttpClientFactory httpClientFactory,
         IServiceProvider serviceProvider)
-        : BaseExternalApiRequestHandler<HealthCareFacilityUsersRequest, List<HealthCareFacilityUserResponse>>(configuration, httpClientFactory, serviceProvider) {
-            private static readonly CompositeFormat MedicalCenterUsersRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.MedicalCenterUsersRoute);
-        protected override async Task<List<HealthCareFacilityUserResponse>> ProcessRequest(HealthCareFacilityUsersRequest request, CancellationToken cancellationToken) {
+        : BaseExternalApiRequestHandler<HealthCareFacilityUsersRequest, List<HealthCareFacilityUserResponse>>(configuration, httpClientFactory, serviceProvider)
+    {
+        private static readonly CompositeFormat MedicalCenterUsersRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.MedicalCenterUsersRoute);
+        protected override async Task<List<HealthCareFacilityUserResponse>> ProcessRequest(HealthCareFacilityUsersRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,MedicalCenterUsersRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, MedicalCenterUsersRouteCompositeFormat, baseUrl);
 
             return await SendHttpRequestAsync<HealthCareFacilityUsersRequest, List<HealthCareFacilityUserResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)

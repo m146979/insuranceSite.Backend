@@ -25,13 +25,20 @@ namespace InsuranceSite.BackEnd.Services.Authentication
             _logger = logger;
         }
 
-        public async Task<IActionResult> SendVerificationTokenAsync(
+        public Task<IActionResult> SendVerificationTokenAsync(
+            VerificationTokenRequestDto request,
+            CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            return SendVerificationTokenCoreAsync(request, cancellationToken);
+        }
+
+        private async Task<IActionResult> SendVerificationTokenCoreAsync(
             VerificationTokenRequestDto request,
             CancellationToken cancellationToken)
         {
             try
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var appRequest = _mapper.Map<VerificationTokenRequest>(request);
                 await _mediator.Send(appRequest, cancellationToken).ConfigureAwait(false);
 
@@ -50,7 +57,15 @@ namespace InsuranceSite.BackEnd.Services.Authentication
             }
         }
 
-        public async Task<IActionResult> ConfirmVerificationTokenAsync(
+        public Task<IActionResult> ConfirmVerificationTokenAsync(
+            VerificationTokenConfirmationRequestDto request,
+            CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            return ConfirmVerificationTokenCoreAsync(request, cancellationToken);
+        }
+
+        private async Task<IActionResult> ConfirmVerificationTokenCoreAsync(
             VerificationTokenConfirmationRequestDto request,
             CancellationToken cancellationToken)
         {
@@ -61,7 +76,6 @@ namespace InsuranceSite.BackEnd.Services.Authentication
 
                 if (response == null || !response.IsSuccess)
                 {
-                    ArgumentNullException.ThrowIfNull(request);
                     return new BadRequestObjectResult(new { message = response?.Message ?? "Token confirmation failed" });
                 }
 

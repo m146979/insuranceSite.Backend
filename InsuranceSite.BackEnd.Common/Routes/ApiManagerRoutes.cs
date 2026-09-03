@@ -86,7 +86,7 @@ namespace InsuranceSite.BackEnd.Common.Routes
         #endregion BimeAPi
 
         #region Customer
-        public const string CustomerPoliciesInquiryRoute = $"{FullDomainUrl}/common/customers/{{customerid}}/policies-inquiry";
+        public const string CustomerPoliciesInquiryRoute = FullDomainUrl + "/common/customers/{{customerid}}/policies-inquiry";
         public const string PartyInquiryByUniqueIdentifierRoute = $"{FullDomainUrl}/common/parties/inquiry-by-unique-identifier";
         #endregion Customer
 

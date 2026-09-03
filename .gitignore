@@ -136,3 +136,16 @@ Thumbs.db
 .sonarqube/
 .scannerwork/
 *.sonar
+
+# Local SonarQube scan script (contains access token)
+scan-local.ps1
+scan-run*.log
+backend-run*.log
+run-*.log
+test_*.log
+fmt.log
+format.log
+issues*.json
+latest*.json
+server_issues*.json
+s4457.json

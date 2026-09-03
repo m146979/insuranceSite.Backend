@@ -80,11 +80,11 @@ namespace InsuranceSite.BackEnd.Application.Services
                 },
                 cancellationToken).ConfigureAwait(false);
 
-            if (response == null || response.Count != 0)
+            if (response == null || response.Count == 0)
                 return null;
 
             var appInfoList = await GetCachedAppInfoListAsync(cancellationToken).ConfigureAwait(false);
-            if (appInfoList.Count != 0)
+            if (appInfoList.Count == 0)
                 return null;
 
             var validApps = BuildValidAppDictionary(appInfoList);
@@ -93,7 +93,7 @@ namespace InsuranceSite.BackEnd.Application.Services
                 .Where(user => user.DeveloperCorp != 0 && validApps.ContainsKey(user.AppInfoId))
                 .ToList();
 
-            if (response.Count != 0)
+            if (response.Count == 0)
                 return null;
 
             CorpUserResponse? userInfo;
@@ -131,7 +131,7 @@ namespace InsuranceSite.BackEnd.Application.Services
             var response = await usersTask.ConfigureAwait(false);
             var appInfoList = await appInfoTask.ConfigureAwait(false);
 
-            if (response == null || response.Count != 0 || appInfoList.Count != 0)
+            if (response == null || response.Count == 0 || appInfoList.Count == 0)
                 return [];
 
             var validApps = BuildValidAppDictionary(appInfoList);
@@ -141,7 +141,7 @@ namespace InsuranceSite.BackEnd.Application.Services
                 .Where(r => validApps.ContainsKey(r.AppInfoId))
                 .ToList();
 
-            if (response.Count != 0)
+            if (response.Count == 0)
                 return [];
 
             var userDtos = _mapper.Map<List<CorpUserResponseDto>>(response);
@@ -215,7 +215,7 @@ namespace InsuranceSite.BackEnd.Application.Services
             var response = await usersTask.ConfigureAwait(false);
             var appInfoList = await appInfoTask.ConfigureAwait(false);
 
-            if (response == null || response.Count != 0 || appInfoList.Count != 0)
+            if (response == null || response.Count == 0 || appInfoList.Count == 0)
                 return [];
 
             var validApps = BuildValidAppDictionary(appInfoList);
@@ -225,7 +225,7 @@ namespace InsuranceSite.BackEnd.Application.Services
                 .Where(r => validApps.ContainsKey(r.AppInfoId))
                 .ToList();
 
-            if (response.Count != 0)
+            if (response.Count == 0)
                 return [];
 
             var userDtos = _mapper.Map<List<CorpUserResponseDto>>(response);
@@ -238,9 +238,14 @@ namespace InsuranceSite.BackEnd.Application.Services
             return userDtos;
         }
 
-        public async Task ChangeUserPasswordAsync(ChangePasswordRequestDto request, CancellationToken cancellationToken)
+        public Task ChangeUserPasswordAsync(ChangePasswordRequestDto request, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(request);
+            return ChangeUserPasswordCoreAsync(request, cancellationToken);
+        }
+
+        private async Task ChangeUserPasswordCoreAsync(ChangePasswordRequestDto request, CancellationToken cancellationToken)
+        {
             var command = new ChangePasswordRequest
             {
                 OldPassword = request.OldPassword,
@@ -250,23 +255,38 @@ namespace InsuranceSite.BackEnd.Application.Services
             await _mediator.Send(command, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<CreateUserResponseDto> CreateUserAsync(CreateUserRequestDto request, CancellationToken cancellationToken)
+        public Task<CreateUserResponseDto> CreateUserAsync(CreateUserRequestDto request, CancellationToken cancellationToken)
         {
             var command = _mapper.Map<CreateUserRequest>(request);
+            return CreateUserCoreAsync(command, cancellationToken);
+        }
+
+        private async Task<CreateUserResponseDto> CreateUserCoreAsync(CreateUserRequest command, CancellationToken cancellationToken)
+        {
             var response = await _mediator.Send<CreateUserResponse>(command, cancellationToken).ConfigureAwait(false);
             return _mapper.Map<CreateUserResponseDto>(response);
         }
 
-        public async Task<List<UserKindResponseDto>> GetUserKindsAsync(UserKindsRequestDto requestDto, CancellationToken cancellationToken)
+        public Task<List<UserKindResponseDto>> GetUserKindsAsync(UserKindsRequestDto requestDto, CancellationToken cancellationToken)
         {
             var request = _mapper.Map<UserKindsRequest>(requestDto);
+            return GetUserKindsCoreAsync(request, cancellationToken);
+        }
+
+        private async Task<List<UserKindResponseDto>> GetUserKindsCoreAsync(UserKindsRequest request, CancellationToken cancellationToken)
+        {
             var response = await _mediator.Send<List<UserKindResponse>>(request, cancellationToken).ConfigureAwait(false);
             return _mapper.Map<List<UserKindResponseDto>>(response);
         }
 
-        public async Task<UserMapSubmissionResponseDto> AddUserMapAsync(int userId, short corpId, UserMapSubmissionRequestDto requestDto, CancellationToken cancellationToken)
+        public Task<UserMapSubmissionResponseDto> AddUserMapAsync(int userId, short corpId, UserMapSubmissionRequestDto requestDto, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(requestDto);
+            return AddUserMapCoreAsync(userId, corpId, requestDto, cancellationToken);
+        }
+
+        private async Task<UserMapSubmissionResponseDto> AddUserMapCoreAsync(int userId, short corpId, UserMapSubmissionRequestDto requestDto, CancellationToken cancellationToken)
+        {
             await ValidateCachedUserExistsAsync(userId, cancellationToken).ConfigureAwait(false);
 
             var request = _mapper.Map<UserMapSubmissionRequest>(requestDto);
@@ -320,7 +340,7 @@ namespace InsuranceSite.BackEnd.Application.Services
                     new CorpUsersRequest { CorpId = eitCorpId },
                     cancellationToken).ConfigureAwait(false);
 
-                if (users == null || users.Count != 0)
+                if (users == null || users.Count == 0)
                     return null;
 
                 // Match by known EITSupport identifiers (username may be "EITSupport", "fanavaran", or contain "support")
@@ -385,9 +405,14 @@ namespace InsuranceSite.BackEnd.Application.Services
             }
         }
 
-        public async Task<UserMapUpdateResponseDto> UpdateUserMapAsync(int userId, int userMapId, short corpId, UserMapUpdateRequestDto requestDto, CancellationToken cancellationToken)
+        public Task<UserMapUpdateResponseDto> UpdateUserMapAsync(int userId, int userMapId, short corpId, UserMapUpdateRequestDto requestDto, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(requestDto);
+            return UpdateUserMapCoreAsync(userId, userMapId, corpId, requestDto, cancellationToken);
+        }
+
+        private async Task<UserMapUpdateResponseDto> UpdateUserMapCoreAsync(int userId, int userMapId, short corpId, UserMapUpdateRequestDto requestDto, CancellationToken cancellationToken)
+        {
             await ValidateCachedUserExistsAsync(userId, cancellationToken).ConfigureAwait(false);
 
             var request = _mapper.Map<UserMapUpdateRequest>(requestDto);
@@ -407,7 +432,7 @@ namespace InsuranceSite.BackEnd.Application.Services
         {
             await ValidateCachedUserExistsAsync(userId, cancellationToken).ConfigureAwait(false);
 
-            var request = new UserMapGetRequest { UserName = userName};
+            var request = new UserMapGetRequest { UserName = userName };
             var result = await _mediator.Send<List<UserMapBaseResponse>>(request, cancellationToken).ConfigureAwait(false);
 
             // Only return mappings related to the logged-in insurance company (ProviderId == corpId)
@@ -429,7 +454,7 @@ namespace InsuranceSite.BackEnd.Application.Services
                 new CorpUserRequest { UserId = userId },
                 cancellationToken).ConfigureAwait(false);
 
-            if (response == null || response.Count != 0)
+            if (response == null || response.Count == 0)
                 throw new InvalidOperationException(CommonMessages.UserNotFoundOnInsuranceCorp);
 
             _cache.Set(cacheKey, true, ShortFlagCacheOptions);
@@ -556,7 +581,7 @@ namespace InsuranceSite.BackEnd.Application.Services
             await _mediator.Send(sendOtpRequest, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<UserEditResponse> VerifyOtpAndUpdateUserAsync(UserUpdateWithOtpDto request, CancellationToken cancellationToken)
+        public Task<UserEditResponse> VerifyOtpAndUpdateUserAsync(UserUpdateWithOtpDto request, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(request);
             var hasPhoneNumber = !string.IsNullOrWhiteSpace(request.UpdateInfo?.CellphoneNumber);
@@ -566,22 +591,24 @@ namespace InsuranceSite.BackEnd.Application.Services
             if (!hasPhoneNumber && !hasEmail)
                 throw new ArgumentException("حداقل یکی از شماره تلفن همراه یا نشانی ایمیل را وارد کنید.");
 
-            if (hasPhoneNumber)
+            if (hasPhoneNumber && !hasOtp)
+                throw new ArgumentException("کد تأیید برای تغییر شماره تلفن همراه الزامی است.");
+
+            return VerifyOtpAndUpdateUserCoreAsync(request, cancellationToken);
+        }
+
+        private async Task<UserEditResponse> VerifyOtpAndUpdateUserCoreAsync(UserUpdateWithOtpDto request, CancellationToken cancellationToken)
+        {
+            var verifyRequest = new VerifyUserOtpCodeRequest
             {
-                if (!hasOtp)
-                    throw new ArgumentException("کد تأیید برای تغییر شماره تلفن همراه الزامی است.");
+                UserName = request.UserName,
+                OtpCodeToVerify = request.OtpCodeToVerify
+            };
 
-                var verifyRequest = new VerifyUserOtpCodeRequest
-                {
-                    UserName = request.UserName,
-                    OtpCodeToVerify = request.OtpCodeToVerify
-                };
+            var verificationResult = await _mediator.Send<VerifyUserOtpCodeResponse>(verifyRequest, cancellationToken).ConfigureAwait(false);
 
-                var verificationResult = await _mediator.Send<VerifyUserOtpCodeResponse>(verifyRequest, cancellationToken).ConfigureAwait(false);
-
-                if (!verificationResult.Value)
-                    throw new ArgumentException(CommonMessages.OtpIsNotValid);
-            }
+            if (!verificationResult.Value)
+                throw new ArgumentException(CommonMessages.OtpIsNotValid);
 
             var editRequest = new UserEditRequest
             {
@@ -593,7 +620,7 @@ namespace InsuranceSite.BackEnd.Application.Services
             return await _mediator.Send<UserEditResponse>(editRequest, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<List<SessionResponseDto>> GetAuthenticationLogHistoryAsync(string username, CancellationToken cancellationToken)
+        public Task<List<SessionResponseDto>> GetAuthenticationLogHistoryAsync(string username, CancellationToken cancellationToken)
         {
             // Username is interpolated into an OData $filter sent to the upstream API.
             // Restrict to safe characters to prevent OData/SQL injection via the expression.
@@ -603,6 +630,11 @@ namespace InsuranceSite.BackEnd.Application.Services
                 throw new ArgumentException("نام کاربری نامعتبر است.");
             }
 
+            return GetAuthenticationLogHistoryCoreAsync(username, cancellationToken);
+        }
+
+        private async Task<List<SessionResponseDto>> GetAuthenticationLogHistoryCoreAsync(string username, CancellationToken cancellationToken)
+        {
             var request = new GetSessionsODataRequest
             {
                 Filter = $"UserName eq '{username}' and ClientAppinfo eq {AppConstants.ApiInsightAppId}",

@@ -23,16 +23,20 @@ namespace InsuranceSite.BackEnd.Infrastructure.Services.Caching
             _cache = cache;
         }
 
-        public async Task<T> GetOrSetAsync<T>(string key, Func<Task<T>> factory, TimeSpan? absoluteExpiration = null)
+        public Task<T> GetOrSetAsync<T>(string key, Func<Task<T>> factory, TimeSpan? absoluteExpiration = null)
         {
             if (string.IsNullOrWhiteSpace(key))
                 throw new ArgumentException(
                     CommonMessages.CacheKeyCannotBeNullOrEmpty,
                     nameof(key)
                 );
-            if (factory is null)
-                throw new ArgumentNullException(nameof(factory));
+            ArgumentNullException.ThrowIfNull(factory);
 
+            return GetOrSetCoreAsync(key, factory, absoluteExpiration);
+        }
+
+        private async Task<T> GetOrSetCoreAsync<T>(string key, Func<Task<T>> factory, TimeSpan? absoluteExpiration)
+        {
             try
             {
                 // When absoluteExpiration <= TimeSpan.Zero, don't cache—just invoke the factory and remove any cache.
@@ -81,14 +85,14 @@ namespace InsuranceSite.BackEnd.Infrastructure.Services.Caching
                 );
             try
             {
-            var result = _cache.TryGetValue(key, out var obj) ? (T)obj : default(T);
+                var result = _cache.TryGetValue(key, out var obj) ? (T)obj! : default;
                 Log.Debug("GetAsync for key '{Key}': {Found}.", key, result is not null);
-                return Task.FromResult(result);
+                return Task.FromResult<T>(result!);
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "An error occurred in GetAsync for key '{Key}'.", key);
-                return Task.FromResult(default(T))!;
+                return Task.FromResult<T>(default!);
             }
         }
 

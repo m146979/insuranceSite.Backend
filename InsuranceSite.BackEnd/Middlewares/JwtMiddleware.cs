@@ -30,9 +30,14 @@ namespace InsuranceSite.BackEnd.WebAPI.Middlewares
             _headersAccessor = headersAccessor;
         }
 
-        public async Task InvokeAsync(HttpContext context, RequestDelegate next)
+        public Task InvokeAsync(HttpContext context, RequestDelegate next)
         {
             ArgumentNullException.ThrowIfNull(context);
+            return InvokeCoreAsync(context, next);
+        }
+
+        private async Task InvokeCoreAsync(HttpContext context, RequestDelegate next)
+        {
             var token = ResolveToken(context);
 
             if (!string.IsNullOrEmpty(token))

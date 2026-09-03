@@ -17,14 +17,16 @@ public class GetProviderAppsRequestHandler
         IEitHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         IServiceProvider serviceProvider)
-        : base(configuration, httpClientFactory, serviceProvider) {
+        : base(configuration, httpClientFactory, serviceProvider)
+    {
     }
 
     protected override async Task<List<ProviderAppResponse>> ProcessRequest(
         GetProviderAppsRequest request,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var baseUrl = (ApiManagerUrl);
-        var fullUrl = string.Format(CultureInfo.InvariantCulture,GetProviderAppsRouteCompositeFormat, baseUrl);
+        var fullUrl = string.Format(CultureInfo.InvariantCulture, GetProviderAppsRouteCompositeFormat, baseUrl);
 
         return await SendHttpRequestAsync<GetProviderAppsRequest, List<ProviderAppResponse>>(
             HttpMethod.Post, fullUrl, request, cancellationToken).ConfigureAwait(false)

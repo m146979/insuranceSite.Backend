@@ -30,7 +30,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers.CodeList
 
         [HttpGet]
         [Route("health-status")]
-        public async Task<IActionResult> GetHealthStatuses([FromQuery]HealthStatusRequestDto requestDto, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetHealthStatuses([FromQuery] HealthStatusRequestDto requestDto, CancellationToken cancellationToken)
         {
             var query = _mapper.Map<HealthStatusesRequest>(requestDto);
             var response = await _mediator.Send<List<HealthStatusesResponse>>(query, cancellationToken).ConfigureAwait(false);

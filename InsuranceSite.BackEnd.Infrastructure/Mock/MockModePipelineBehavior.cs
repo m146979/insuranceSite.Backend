@@ -25,12 +25,19 @@ public class MockModePipelineBehavior<TRequest, TResponse> : IPipelineBehavior<T
         _logger = logger;
     }
 
-    public async Task<TResponse> Handle(
+    public Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(next);
+        return HandleCoreAsync(request, next);
+    }
+
+    private async Task<TResponse> HandleCoreAsync(
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next)
+    {
         if (!ShouldMock(typeof(TRequest)))
             return await next().ConfigureAwait(false);
 

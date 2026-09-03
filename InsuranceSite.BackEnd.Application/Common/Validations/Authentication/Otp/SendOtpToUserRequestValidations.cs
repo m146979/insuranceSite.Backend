@@ -10,7 +10,7 @@ using System.Linq;
 
 namespace InsuranceSite.BackEnd.Application.Common.Validations.Authentication.Otp
 {
-    public class SendOtpToUserRequestValidations: AbstractValidator<SendOtpToUserRequest>
+    public class SendOtpToUserRequestValidations : AbstractValidator<SendOtpToUserRequest>
     {
         public SendOtpToUserRequestValidations()
         {

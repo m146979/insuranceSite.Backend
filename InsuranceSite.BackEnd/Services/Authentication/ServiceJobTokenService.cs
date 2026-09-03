@@ -68,7 +68,7 @@ namespace InsuranceSite.BackEnd.Services.Authentication
                     var appLogin = await mediator.Send<AppLoginResponse>(new AppLoginRequest(), cancellationToken).ConfigureAwait(false);
                     if (!string.IsNullOrWhiteSpace(appLogin?.AppToken))
                     {
-                        SetTokens(null, appLogin.AppToken);                        SetTokens(null, appLogin.AppToken);
+                        SetTokens(null, appLogin.AppToken); SetTokens(null, appLogin.AppToken);
                         _logger.LogInformation("appToken refreshed successfully.");
                     }
                     else

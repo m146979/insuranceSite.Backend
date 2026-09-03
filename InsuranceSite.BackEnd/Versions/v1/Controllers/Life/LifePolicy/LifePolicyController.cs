@@ -1,4 +1,4 @@
-using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Health.PreAuth;
+﻿using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Health.PreAuth;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Life.LifePolicy;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.Health.HealthCareFcility;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.Life.LifePolicy;
@@ -10,7 +10,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers.Life.LifePolicy
 {
     [Route("api/v{version:apiVersion}/life-policy")]
     [EitAuthorize]
-    internal class LifePolicyController : EitBaseController
+    public class LifePolicyController : EitBaseController
     {
 
         public LifePolicyController(

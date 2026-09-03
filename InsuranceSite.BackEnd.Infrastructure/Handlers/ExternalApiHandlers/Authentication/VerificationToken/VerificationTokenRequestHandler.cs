@@ -17,7 +17,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
         protected override async Task ProcessRequest(VerificationTokenRequest request, CancellationToken cancellationToken)
         {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,VerificationTokenRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, VerificationTokenRouteCompositeFormat, baseUrl);
             await SendHttpRequestAsync<VerificationTokenRequest, Task>(
                 HttpMethod.Post, url, request, cancellationToken).ConfigureAwait(false);
         }

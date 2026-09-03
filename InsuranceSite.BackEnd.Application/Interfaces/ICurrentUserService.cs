@@ -2,7 +2,7 @@
 
 namespace InsuranceSite.BackEnd.Application.Services.Authentication
 {
-    public interface ICurrentUserService 
+    public interface ICurrentUserService
     {
         string UserId { get; }
         int CorpId { get; }

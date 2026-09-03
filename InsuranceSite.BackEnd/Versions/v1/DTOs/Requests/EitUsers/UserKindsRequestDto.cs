@@ -1,8 +1,8 @@
-using InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.Base;
+﻿using InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.Base;
 
 namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.EitUsers
 {
-    internal class UserKindsRequestDto : BaseRequestDto;
+    public class UserKindsRequestDto : BaseRequestDto;
 
 }
 

@@ -11,12 +11,14 @@ using Microsoft.Extensions.Configuration;
 namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Authentication.Otp
 {
     public class VerifyUserOtpCodeRequestHandler(IEitHttpClientFactory httpClientFactory, IConfiguration configuration, IServiceProvider serviceProvider)
-        : BaseExternalApiRequestHandler<VerifyUserOtpCodeRequest, VerifyUserOtpCodeResponse>(configuration, httpClientFactory, serviceProvider) {
-            private static readonly CompositeFormat VerifyUserOtpRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.VerifyUserOtpRoute);
+        : BaseExternalApiRequestHandler<VerifyUserOtpCodeRequest, VerifyUserOtpCodeResponse>(configuration, httpClientFactory, serviceProvider)
+    {
+        private static readonly CompositeFormat VerifyUserOtpRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.VerifyUserOtpRoute);
 
-        protected override async Task<VerifyUserOtpCodeResponse> ProcessRequest(VerifyUserOtpCodeRequest request, CancellationToken cancellationToken) {
+        protected override async Task<VerifyUserOtpCodeResponse> ProcessRequest(VerifyUserOtpCodeRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,VerifyUserOtpRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, VerifyUserOtpRouteCompositeFormat, baseUrl);
             return (await SendHttpRequestAsync<VerifyUserOtpCodeRequest, VerifyUserOtpCodeResponse>(
                HttpMethod.Post, url, request, cancellationToken).ConfigureAwait(false)) ?? new VerifyUserOtpCodeResponse { Value = false }
                ;

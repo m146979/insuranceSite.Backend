@@ -22,7 +22,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Fisc
         protected override async Task<GetLoanInfoResponse> ProcessRequest(GetLoanInfoRequest request, CancellationToken cancellationToken)
         {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,GetLoanInfoCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, GetLoanInfoCompositeFormat, baseUrl);
             return (await SendHttpRequestAsync<GetLoanInfoRequest, GetLoanInfoResponse>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false))
                 ?? new GetLoanInfoResponse();

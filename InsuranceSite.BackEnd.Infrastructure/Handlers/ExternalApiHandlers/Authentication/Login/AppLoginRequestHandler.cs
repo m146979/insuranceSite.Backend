@@ -16,8 +16,11 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
         IEitHttpClientFactory httpClient,
         IConfiguration configuration,
         IServiceProvider serviceProvider)
-        : BaseExternalApiRequestHandler<AppLoginRequest, AppLoginResponse>(configuration, httpClient, serviceProvider) {
-        protected override async Task<AppLoginResponse> ProcessRequest(AppLoginRequest request, CancellationToken cancellationToken) {
+        : BaseExternalApiRequestHandler<AppLoginRequest, AppLoginResponse>(configuration, httpClient, serviceProvider)
+    {
+        protected override Task<AppLoginResponse> ProcessRequest(AppLoginRequest request, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(request);
             var baseUrl = (ApiManagerUrl);
             var url = baseUrl + ApiManagerRoutes.GetAppTokenRoute;
 
@@ -29,12 +32,17 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
             // Backward compatibility: values that came from appsettings may be AES-encrypted
             // hex; plaintext secrets (e.g. from local config) pass through as-is.
             if (!secret.StartsWith("env:", StringComparison.OrdinalIgnoreCase)
-                && secret.Contains(":", StringComparison.Ordinal))
+                && secret.Contains(':'))
             {
                 try { secret = EncryptionTools.DecryptData(secret); }
                 catch { /* already plaintext */ }
             }
 
+            return ProcessRequestAsync(url, appname, secret, cancellationToken);
+        }
+
+        private async Task<AppLoginResponse> ProcessRequestAsync(string url, string appname, string secret, CancellationToken cancellationToken)
+        {
             using var httpRequestMessage = new HttpRequestMessage(HttpMethod.Post, url);
             httpRequestMessage.Headers.TryAddWithoutValidation("appname", appname);
             httpRequestMessage.Headers.TryAddWithoutValidation("secret", secret);
@@ -43,12 +51,14 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
 
             var loginResponse = new AppLoginResponse();
 
-            if (response.IsSuccessStatusCode) {
+            if (response.IsSuccessStatusCode)
+            {
                 var appTokenHeader = response.Headers.TryGetValues("appToken", out var values)
                     ? values.FirstOrDefault()
                     : null;
 
-                if (appTokenHeader != null) {
+                if (appTokenHeader != null)
+                {
                     loginResponse.AppToken = appTokenHeader;
                 }
                 else

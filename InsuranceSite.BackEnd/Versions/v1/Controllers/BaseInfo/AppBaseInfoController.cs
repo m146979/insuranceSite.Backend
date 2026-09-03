@@ -1,4 +1,4 @@
-using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.BaseInfo.App;
+﻿using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.BaseInfo.App;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.BaseInfo.App;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.Codelist.App;
 using InsuranceSite.BackEnd.Common.Constants;
@@ -14,7 +14,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers.BaseInfo
 {
     [Route("api/v{version:apiVersion}/app/base-info")]
     [EitAuthorize]
-    internal class AppBaseInfoController : EitBaseController
+    public class AppBaseInfoController : EitBaseController
     {
         private readonly IBaseInfoServices _baseInfoServices;
         public AppBaseInfoController(IMediator mediator, IMapper mapper, IBaseInfoServices baseInfoServices) : base(mediator, mapper)

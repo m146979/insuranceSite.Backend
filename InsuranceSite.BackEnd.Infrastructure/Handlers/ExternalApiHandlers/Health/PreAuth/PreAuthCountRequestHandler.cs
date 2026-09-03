@@ -15,13 +15,20 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Heal
         IConfiguration configuration,
         IEitHttpClientFactory httpClientFactory,
         IServiceProvider serviceProvider)
-        : BaseExternalApiRequestHandler<PreAuthCountRequest, List<PreAuthCountResponse>>(configuration, httpClientFactory, serviceProvider) {
-            private static readonly CompositeFormat HealthMCPreAuthCountRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.HealthMCPreAuthCountRoute);
-        protected override async Task<List<PreAuthCountResponse>> ProcessRequest(PreAuthCountRequest request, CancellationToken cancellationToken) {
+        : BaseExternalApiRequestHandler<PreAuthCountRequest, List<PreAuthCountResponse>>(configuration, httpClientFactory, serviceProvider)
+    {
+        private static readonly CompositeFormat HealthMCPreAuthCountRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.HealthMCPreAuthCountRoute);
+        protected override Task<List<PreAuthCountResponse>> ProcessRequest(PreAuthCountRequest request, CancellationToken cancellationToken)
+        {
             ArgumentNullException.ThrowIfNull(request);
+            return ProcessRequestAsync(request, cancellationToken);
+        }
+
+        private async Task<List<PreAuthCountResponse>> ProcessRequestAsync(PreAuthCountRequest request, CancellationToken cancellationToken)
+        {
             request.ClientAppInfoId = AppConstants.MCPreAuthClientAppInfo;
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,HealthMCPreAuthCountRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, HealthMCPreAuthCountRouteCompositeFormat, baseUrl);
 
             return await SendHttpRequestAsync<PreAuthCountRequest, List<PreAuthCountResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)

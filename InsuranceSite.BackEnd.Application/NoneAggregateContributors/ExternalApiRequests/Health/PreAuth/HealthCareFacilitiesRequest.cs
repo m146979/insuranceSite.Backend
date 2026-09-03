@@ -9,13 +9,13 @@ using System.Threading.Tasks;
 
 namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Health.PreAuth
 {
-    public  class HealthCareFacilitiesRequest: BaseExternalApiRequest<List<HealthCareFacilityResponse>>
+    public class HealthCareFacilitiesRequest : BaseExternalApiRequest<List<HealthCareFacilityResponse>>
     {
         public HealthCareFacilitiesRequest(int corpId)
         {
             this.CorpId = corpId;
         }
         [UrlParam]
-        public new int CorpId {  get; set; }
+        public new int CorpId { get; set; }
     }
 }

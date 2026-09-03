@@ -17,17 +17,25 @@ namespace InsuranceSite.BackEnd.Application.Behaviors
             _cacheService = cacheService;
         }
 
-        public async Task<TResponse> Handle(
+        public Task<TResponse> Handle(
             TRequest request,
             RequestHandlerDelegate<TResponse> next,
             CancellationToken cancellationToken
 )
         {
+            ArgumentNullException.ThrowIfNull(next);
+            ArgumentNullException.ThrowIfNull(request);
+            return HandleCoreAsync(request, next);
+        }
+
+        private async Task<TResponse> HandleCoreAsync(
+            TRequest request,
+            RequestHandlerDelegate<TResponse> next
+)
+        {
             var cacheAttribute = typeof(TResponse).GetCustomAttribute<CacheAttribute>(true);
             if (cacheAttribute == null)
             {
-                ArgumentNullException.ThrowIfNull(next);
-                ArgumentNullException.ThrowIfNull(request);
                 return await next().ConfigureAwait(false);
             }
 

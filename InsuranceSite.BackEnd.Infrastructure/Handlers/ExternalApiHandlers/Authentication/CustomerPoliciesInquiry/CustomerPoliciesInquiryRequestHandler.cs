@@ -16,12 +16,20 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
             configuration, httpClientFactory, serviceProvider)
     {
         private static readonly CompositeFormat CustomerPoliciesInquiryRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.CustomerPoliciesInquiryRoute);
-        protected override async Task<CustomerPoliciesInquiryResponse> ProcessRequest(
+        protected override Task<CustomerPoliciesInquiryResponse> ProcessRequest(
+            CustomerPoliciesInquiryRequest request,
+            CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            return ProcessRequestAsync(request, cancellationToken);
+        }
+
+        private async Task<CustomerPoliciesInquiryResponse> ProcessRequestAsync(
             CustomerPoliciesInquiryRequest request,
             CancellationToken cancellationToken)
         {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,CustomerPoliciesInquiryRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, CustomerPoliciesInquiryRouteCompositeFormat, baseUrl);
             return (await SendHttpRequestAsync<CustomerPoliciesInquiryRequest, CustomerPoliciesInquiryResponse>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false))
                 ?? new CustomerPoliciesInquiryResponse();

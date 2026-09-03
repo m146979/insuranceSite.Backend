@@ -52,11 +52,15 @@ namespace InsuranceSite.BackEnd.Middlewares
             _next = next;
         }
 
-        public async Task InvokeAsync(HttpContext context)
+        public Task InvokeAsync(HttpContext context)
         {
-            if (context is null)
-                throw new ArgumentNullException(nameof(context));
+            ArgumentNullException.ThrowIfNull(context);
 
+            return InvokeCoreAsync(context);
+        }
+
+        private async Task InvokeCoreAsync(HttpContext context)
+        {
             context.Response.OnStarting(OnResponseStarting, context.Response);
 
             await _next(context).ConfigureAwait(false);

@@ -31,7 +31,7 @@ namespace InsuranceSite.BackEnd.Common.Utilities.Converters
             return result.ToString();
         }
 
-        public static string DataValAsText(object value)
+        public static string DataValAsText(object? value)
         {
             string result = "";
             if (value != null)
@@ -39,14 +39,14 @@ namespace InsuranceSite.BackEnd.Common.Utilities.Converters
                 Type type = value.GetType();
                 if (type == typeof(string) || type == typeof(Guid))
                 {
-                    result = "'" + value.ToString().Replace("'", "''", StringComparison.Ordinal) + "'";
+                    result = "'" + value.ToString()!.Replace("'", "''", StringComparison.Ordinal) + "'";
                 }
                 else if (type == typeof(float)) result = FloatToStr((float)value);
                 else if (type == typeof(DateTime)) result = "'" + ((DateTime)value).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "'";
-                else if (type == typeof(TimeSpan)) result = "'" + value.ToString() + "'";
+                else if (type == typeof(TimeSpan)) result = "'" + value.ToString()! + "'";
                 else if (type == typeof(bool)) result = (bool)value ? "1" : "0";
                 else if (type == typeof(byte[])) result = ByteArrayToHexString((byte[])value);
-                else result = value.ToString();
+                else result = value.ToString()!;
             }
             else result = "null";
             return result;

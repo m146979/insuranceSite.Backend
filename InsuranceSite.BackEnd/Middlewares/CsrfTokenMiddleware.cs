@@ -1,4 +1,5 @@
-using InsuranceSite.BackEnd.Extensions;
+﻿using InsuranceSite.BackEnd.Extensions;
+using InsuranceSite.BackEnd.Common.Extensions;
 using Microsoft.AspNetCore.Antiforgery;
 
 namespace InsuranceSite.BackEnd.WebAPI.Middlewares
@@ -25,11 +26,16 @@ namespace InsuranceSite.BackEnd.WebAPI.Middlewares
             _logger = logger;
         }
 
-        public async Task InvokeAsync(HttpContext context)
+        public Task InvokeAsync(HttpContext context)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            return InvokeCoreAsync(context);
+        }
+
+        private async Task InvokeCoreAsync(HttpContext context)
         {
             if (context.ShouldSkipSecurityValidation())
             {
-                ArgumentNullException.ThrowIfNull(context);
                 await _next(context).ConfigureAwait(false);
                 return;
             }
@@ -54,7 +60,7 @@ namespace InsuranceSite.BackEnd.WebAPI.Middlewares
 
         private void SetCsrfCookie(HttpContext context, string token)
         {
-            var cookieDomain = _configuration["Authentication:CookieDomain"];
+            var cookieDomain = _configuration["Authentication:CookieDomain"].EmptyToNull();
             var sessionLifetime = _configuration.GetValue<int>("Authentication:SessionLifetimeMinutes", 60);
 
             // SECURITY: XSRF-TOKEN is HttpOnly=false by design (the SPA reads it for the double-submit

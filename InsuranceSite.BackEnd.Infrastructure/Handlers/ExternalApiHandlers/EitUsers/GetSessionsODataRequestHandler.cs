@@ -11,11 +11,18 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.EitU
     public class GetSessionsODataRequestHandler : BaseExternalApiRequestHandler<GetSessionsODataRequest, List<SessionResponse>>
     {
         public GetSessionsODataRequestHandler(IConfiguration configuration, IEitHttpClientFactory httpClientFactory, IServiceProvider serviceProvider)
-            : base(configuration, httpClientFactory, serviceProvider) {
+            : base(configuration, httpClientFactory, serviceProvider)
+        {
         }
 
-        protected override async Task<List<SessionResponse>> ProcessRequest(GetSessionsODataRequest request, CancellationToken cancellationToken) {
+        protected override Task<List<SessionResponse>> ProcessRequest(GetSessionsODataRequest request, CancellationToken cancellationToken)
+        {
             ArgumentNullException.ThrowIfNull(request);
+            return ProcessRequestAsync(request, cancellationToken);
+        }
+
+        private async Task<List<SessionResponse>> ProcessRequestAsync(GetSessionsODataRequest request, CancellationToken cancellationToken)
+        {
             request.Top = 20;
             request.Skip = 0;
 

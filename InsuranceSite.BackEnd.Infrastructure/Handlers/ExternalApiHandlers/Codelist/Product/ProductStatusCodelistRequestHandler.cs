@@ -11,12 +11,14 @@ using Microsoft.Extensions.Configuration;
 namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Codelist.Product
 {
     public class ProductStatusCodelistRequestHandler(IConfiguration configuration, IEitHttpClientFactory httpClientFactory, IServiceProvider serviceProvider)
-        : BaseExternalApiRequestHandler<ProductStatusCodelistRequest, List<ProductStatusResponse>>(configuration, httpClientFactory, serviceProvider) {
-            private static readonly CompositeFormat ProductStatusRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.ProductStatusRoute);
+        : BaseExternalApiRequestHandler<ProductStatusCodelistRequest, List<ProductStatusResponse>>(configuration, httpClientFactory, serviceProvider)
+    {
+        private static readonly CompositeFormat ProductStatusRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.ProductStatusRoute);
 
-        protected override async Task<List<ProductStatusResponse>> ProcessRequest(ProductStatusCodelistRequest request, CancellationToken cancellationToken) {
+        protected override async Task<List<ProductStatusResponse>> ProcessRequest(ProductStatusCodelistRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,ProductStatusRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, ProductStatusRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<ProductStatusCodelistRequest, List<ProductStatusResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false)
                 ?? [];

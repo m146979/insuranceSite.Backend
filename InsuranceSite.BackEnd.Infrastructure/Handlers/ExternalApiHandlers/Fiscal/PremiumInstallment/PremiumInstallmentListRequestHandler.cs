@@ -18,16 +18,23 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Fisc
             configuration, httpClientFactory, serviceProvider)
     {
         private static readonly CompositeFormat PremiumInstallmentListRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.PremiumInstallmentListRoute);
-        protected override async Task<List<PremiumInstallmentResponse>> ProcessRequest(
+        protected override Task<List<PremiumInstallmentResponse>> ProcessRequest(
             PremiumInstallmentListRequest request,
             CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(request);
+            return ProcessRequestAsync(request, cancellationToken);
+        }
+
+        private async Task<List<PremiumInstallmentResponse>> ProcessRequestAsync(
+            PremiumInstallmentListRequest request,
+            CancellationToken cancellationToken)
+        {
             if (request.PolicyId.HasValue)
                 request.Filter = $"PolicyId eq {request.PolicyId.Value}";
 
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,PremiumInstallmentListRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, PremiumInstallmentListRouteCompositeFormat, baseUrl);
 
             return (await SendHttpRequestAsync<PremiumInstallmentListRequest, List<PremiumInstallmentResponse>>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false))

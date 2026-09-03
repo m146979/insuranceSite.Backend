@@ -10,6 +10,7 @@ using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using InsuranceSite.BackEnd.Application.Services.Authentication.Interfaces;
 
 using System.Net;
@@ -38,8 +39,8 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
         protected HttpClient HttpClient { get; private set; }
         protected IConfiguration Configuration { get; private set; }
         private readonly IServiceProvider _serviceProvider;
-        private readonly IAuthHeadersAccessor _authHeadersAccessor;
-        
+        private readonly IAuthHeadersAccessor? _authHeadersAccessor;
+
         private string? _apiManagerUrl;
 
         protected string ApiManagerUrl => _apiManagerUrl ??= GetApiManagerUrl();
@@ -53,6 +54,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
             HttpClient = httpClientFactory.CreateClient("EitHttpClient");
             Configuration = configuration;
             _serviceProvider = serviceProvider;
+            _authHeadersAccessor = serviceProvider.GetService<IAuthHeadersAccessor>();
         }
 
 
@@ -66,11 +68,15 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
         }
 
 
-        protected async Task ValidateRequest<TRequest>(TRequest request, CancellationToken cancellationToken)
+        protected Task ValidateRequest<TRequest>(TRequest request, CancellationToken cancellationToken)
         {
-            if (EqualityComparer<TRequest>.Default.Equals(request, default))
-                throw new ArgumentNullException(nameof(request));
+            ArgumentNullException.ThrowIfNull(request);
 
+            return ValidateRequestCoreAsync(request, cancellationToken);
+        }
+
+        private async Task ValidateRequestCoreAsync<TRequest>(TRequest request, CancellationToken cancellationToken)
+        {
             var validator = (IValidator<TRequest>)_serviceProvider.GetService(typeof(IValidator<TRequest>))!;
             if (validator != null)
             {
@@ -80,7 +86,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
             }
         }
 
-        protected async Task<TResponse?> SendHttpRequestAsync<TRequest, TResponse>(
+        protected Task<TResponse?> SendHttpRequestAsync<TRequest, TResponse>(
             HttpMethod method,
             string baseUrl,
             TRequest request,
@@ -88,15 +94,24 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
             where TRequest : class
             where TResponse : class
         {
-            if (request == null)
-                throw new ArgumentNullException(nameof(request));
+            ArgumentNullException.ThrowIfNull(request);
+            return SendHttpRequestCoreAsync<TRequest, TResponse>(method, baseUrl, request, cancellationToken);
+        }
 
+        private async Task<TResponse?> SendHttpRequestCoreAsync<TRequest, TResponse>(
+            HttpMethod method,
+            string baseUrl,
+            TRequest request,
+            CancellationToken cancellationToken = default)
+            where TRequest : class
+            where TResponse : class
+        {
             var requestComponents = ExtractRequestComponents(request);
             var url = BuildCompleteUrl(baseUrl, requestComponents);
             using var httpRequest = CreateHttpRequest(method, url, requestComponents.Body);
 
             AddHeaders(httpRequest, requestComponents.Headers);
-            await AddAuthHeadersAsync(httpRequest, requestComponents.Headers, cancellationToken).ConfigureAwait(false);
+            await AddAuthHeadersAsync(httpRequest, requestComponents.Headers).ConfigureAwait(false);
 
             using var response = await HttpClient.SendAsync(httpRequest, cancellationToken).ConfigureAwait(false);
 
@@ -185,7 +200,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
             }
             else if (property.GetCustomAttribute<ODataCountAttribute>() != null)
             {
-                components.ODataParams["$count"] = valueString.ToUpperInvariant();
+                components.ODataParams["$count"] = valueString!.ToUpperInvariant();
             }
             else if (property.GetCustomAttribute<QueryStringParamAttribute>() != null)
             {
@@ -242,7 +257,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
             if (queryStringBuilder.Length == 0)
                 return url;
 
-            var separator = url.Contains("?", StringComparison.Ordinal) ? '&' : '?';
+            var separator = url.Contains('?', StringComparison.Ordinal) ? '&' : '?';
             return $"{url}{separator}{queryStringBuilder}";
         }
 
@@ -304,7 +319,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
             return booleanResponse;
         }
 
-        private class RequestComponents
+        private sealed record RequestComponents
         {
             public Dictionary<string, string> Headers { get; } = [];
             public Dictionary<string, string> QueryParams { get; } = [];
@@ -327,8 +342,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
 
         private async Task AddAuthHeadersAsync(
             HttpRequestMessage request,
-            Dictionary<string, string> headers,
-            CancellationToken cancellationToken)
+            Dictionary<string, string> headers)
         {
             if (_authHeadersAccessor == null)
                 return;
@@ -345,7 +359,8 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
 
             SetHeader("authenticationToken", _authHeadersAccessor.GetAuthenticationToken());
             SetHeader("appToken", _authHeadersAccessor.GetAppToken());
-            SetHeader("corpId", shouldUseRequestCorpId ? requestCorpId : _authHeadersAccessor.GetCorpId());
+            var corpId = shouldUseRequestCorpId ? requestCorpId : _authHeadersAccessor.GetCorpId();
+            SetHeader("corpId", corpId);
             SetHeader("contractId", await _authHeadersAccessor.GetContractId().ConfigureAwait(false));
         }
 
@@ -361,7 +376,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
             {
                 string errorMessage = (!hasAuthToken || !hasAppToken)
                     ? "Authentication failed: Required authentication headers are missing."
-                    : (string.IsNullOrWhiteSpace(responseMessage) ? HttpErrorMessages.Unauthorized : responseMessage);
+                    : GetUnauthorizedMessage(responseMessage);
 
                 throw new ExternalApiException(statusCode, errorMessage);
             }
@@ -372,6 +387,9 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
 
             throw new ExternalApiException(statusCode, defaultErrorMessage);
         }
+
+        private static string GetUnauthorizedMessage(string? responseMessage) =>
+            string.IsNullOrWhiteSpace(responseMessage) ? HttpErrorMessages.Unauthorized : responseMessage;
 
         private static string GetDefaultErrorMessage(HttpStatusCode statusCode)
         {

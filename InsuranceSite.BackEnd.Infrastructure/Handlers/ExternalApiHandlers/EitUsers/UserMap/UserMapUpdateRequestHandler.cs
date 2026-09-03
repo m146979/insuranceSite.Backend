@@ -11,11 +11,13 @@ using Microsoft.Extensions.Configuration;
 namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.EitUsers.UserMap
 {
     internal class UserMapUpdateRequestHandler(IEitHttpClientFactory clientFactory, IConfiguration configuration, IServiceProvider serviceProvider)
-        : BaseExternalApiRequestHandler<UserMapUpdateRequest, UserMapUpdateResponse>(configuration, clientFactory, serviceProvider) {
-            private static readonly CompositeFormat UserMapUpdateRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.UserMapUpdateRoute);
-        protected override async Task<UserMapUpdateResponse> ProcessRequest(UserMapUpdateRequest request, CancellationToken cancellationToken) {
+        : BaseExternalApiRequestHandler<UserMapUpdateRequest, UserMapUpdateResponse>(configuration, clientFactory, serviceProvider)
+    {
+        private static readonly CompositeFormat UserMapUpdateRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.UserMapUpdateRoute);
+        protected override async Task<UserMapUpdateResponse> ProcessRequest(UserMapUpdateRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,UserMapUpdateRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, UserMapUpdateRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<UserMapUpdateRequest, UserMapUpdateResponse>(
                 HttpMethod.Put, url, request,
                 cancellationToken).ConfigureAwait(false) ?? new UserMapUpdateResponse();

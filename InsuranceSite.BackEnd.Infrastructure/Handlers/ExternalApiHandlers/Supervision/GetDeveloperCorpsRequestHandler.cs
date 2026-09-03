@@ -18,18 +18,28 @@ public class GetDeveloperCorpsRequestHandler
         IEitHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         IServiceProvider serviceProvider)
-        : base(configuration, httpClientFactory, serviceProvider) {
+        : base(configuration, httpClientFactory, serviceProvider)
+    {
     }
 
-    protected override async Task<List<DeveloperCorpApiResponse>> ProcessRequest(
+    protected override Task<List<DeveloperCorpApiResponse>> ProcessRequest(
         GetDeveloperCorpsRequest request,
-        CancellationToken cancellationToken) {
-            ArgumentNullException.ThrowIfNull(request);
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return ProcessRequestAsync(request, cancellationToken);
+    }
+
+    private async Task<List<DeveloperCorpApiResponse>> ProcessRequestAsync(
+        GetDeveloperCorpsRequest request,
+        CancellationToken cancellationToken)
+    {
         var baseUrl = (ApiManagerUrl);
 
         string fullUrl;
-        if (request.CorpId.HasValue) {
-            fullUrl = string.Format(CultureInfo.InvariantCulture,GetDeveloperCorpByIdRouteCompositeFormat, baseUrl, request.CorpId.Value);
+        if (request.CorpId.HasValue)
+        {
+            fullUrl = string.Format(CultureInfo.InvariantCulture, GetDeveloperCorpByIdRouteCompositeFormat, baseUrl, request.CorpId.Value);
 
             var singleResponse = await SendHttpRequestAsync<GetDeveloperCorpsRequest, DeveloperCorpApiResponse>(
                 HttpMethod.Get, fullUrl, request, cancellationToken).ConfigureAwait(false);
@@ -40,7 +50,7 @@ public class GetDeveloperCorpsRequestHandler
         }
         else
         {
-            fullUrl = string.Format(CultureInfo.InvariantCulture,ApiManagerRoutes.GetDeveloperCorpsRoute, baseUrl);
+            fullUrl = string.Format(CultureInfo.InvariantCulture, ApiManagerRoutes.GetDeveloperCorpsRoute, baseUrl);
 
             return await SendHttpRequestAsync<GetDeveloperCorpsRequest, List<DeveloperCorpApiResponse>>(
                 HttpMethod.Get, fullUrl, request, cancellationToken).ConfigureAwait(false)

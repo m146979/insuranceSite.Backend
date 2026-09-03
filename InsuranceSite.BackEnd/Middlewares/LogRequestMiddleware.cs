@@ -55,9 +55,14 @@ namespace InsuranceSite.BackEnd.Middlewares
             _maxBodyBytes = maxBodyBytes <= 0 ? 64 * 1024 : maxBodyBytes;
         }
 
-        public async Task Invoke(HttpContext context)
+        public Task Invoke(HttpContext context)
         {
             ArgumentNullException.ThrowIfNull(context);
+            return InvokeCoreAsync(context);
+        }
+
+        private async Task InvokeCoreAsync(HttpContext context)
+        {
             var requestId = GetOrCreateHeader(context.Request.Headers, RequestIdHeader, context.TraceIdentifier);
             var correlationId = GetOrCreateHeader(context.Request.Headers, CorrelationIdHeader, requestId);
             var startTimestamp = Stopwatch.GetTimestamp();
@@ -105,12 +110,17 @@ namespace InsuranceSite.BackEnd.Middlewares
             }
         }
 
-        private async Task LogRequestBodyIfNeeded(HttpContext context, string path, string requestId)
+        private Task LogRequestBodyIfNeeded(HttpContext context, string path, string requestId)
         {
+            ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(path);
-            ArgumentNullException.ThrowIfNull(path);
-            if (!_requestBodyReader.ShouldCaptureBody(path)) return;
+            if (!_requestBodyReader.ShouldCaptureBody(path)) return Task.CompletedTask;
 
+            return LogRequestBodyIfNeededAsync(context, path, requestId);
+        }
+
+        private async Task LogRequestBodyIfNeededAsync(HttpContext context, string path, string requestId)
+        {
             var (requestBody, _) = await TryReadRequestBodyAsync(context).ConfigureAwait(false);
             if (!string.IsNullOrEmpty(requestBody))
             {
@@ -179,7 +189,7 @@ namespace InsuranceSite.BackEnd.Middlewares
             Path = context.Request.Path.ToString(),
             HttpMethod = context.Request.Method,
             IpAddress = context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            UserAgent = context.Request.Headers["User-Agent"].ToString(),
+            UserAgent = context.Request.Headers.UserAgent.ToString(),
             Host = context.Request.Host.ToString()
         };
 
@@ -255,7 +265,7 @@ namespace InsuranceSite.BackEnd.Middlewares
         private static string TruncateIfNeeded(string text, int maxLength = 4000)
         {
             return text.Length > maxLength
-                ? text.Substring(0, maxLength) + "...[truncated]"
+                ? string.Concat(text.AsSpan(0, maxLength), "...[truncated]")
                 : text;
         }
 
@@ -263,11 +273,14 @@ namespace InsuranceSite.BackEnd.Middlewares
         {
             if (string.IsNullOrWhiteSpace(s)) return false;
             s = s.TrimStart();
-            return s.StartsWith("{", StringComparison.Ordinal) || s.StartsWith("[", StringComparison.Ordinal);
+            return s.StartsWith('{') || s.StartsWith('[');
         }
 
-        private static void RedactJson(JsonNode node)
+        private static void RedactJson(JsonNode? node)
         {
+            if (node is null)
+                return;
+
             if (node is JsonObject obj)
             {
                 foreach (var key in obj.Select(kvp => kvp.Key).ToList())
@@ -279,13 +292,18 @@ namespace InsuranceSite.BackEnd.Middlewares
             }
             else if (node is JsonArray arr)
             {
-                foreach (var child in arr) { if (child != null) RedactJson(child); }
+                foreach (var child in arr.Where(child => child != null))
+                {
+                    RedactJson(child);
+                }
             }
         }
 
         private sealed class BoundedResponseBodyCaptureStream : Stream
         {
+#pragma warning disable CA2213 // _inner is owned by the caller (ASP.NET Core), not by this wrapper
             private readonly Stream _inner;
+#pragma warning restore CA2213
             private readonly MemoryStream _captured = new();
             private readonly int _maxBytes;
             private bool _truncated;

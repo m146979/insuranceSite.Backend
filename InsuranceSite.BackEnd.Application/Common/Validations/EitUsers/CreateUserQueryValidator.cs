@@ -29,7 +29,7 @@ namespace InsuranceSite.BackEnd.Application.Common.Validations.EitUsers
             //       .EmailAddress().WithMessage("ÙØ±Ù…Øª Ø¢Ø¯Ø±Ø³ Ø§ÛŒÙ…ÛŒÙ„ Ø¨Ù‡ Ø¯Ø±Ø³ØªÛŒ ÙˆØ§Ø±Ø¯ Ù†Ø´Ø¯Ù‡ Ø§Ø³Øª")
             RuleFor(x => x.AppId).NotEmpty().WithMessage("Ø¨Ø±Ù†Ø§Ù…Ù‡ Ú©Ø§Ø±Ø¨Ø±Ø¯ÛŒ Ø§Ù„Ø²Ø§Ù…ÛŒ Ø§Ø³Øª.");
         }
-        private bool NotContainCommonPatternsForPassword(string password)
+        private static bool NotContainCommonPatternsForPassword(string password)
         {
             string[] commonPasswords = new string[]
             {
@@ -39,7 +39,7 @@ namespace InsuranceSite.BackEnd.Application.Common.Validations.EitUsers
             return !commonPasswords.Contains(password, StringComparer.OrdinalIgnoreCase);
         }
 
-        private bool NotContainCommonPatternsForUserName(string userName)
+        private static bool NotContainCommonPatternsForUserName(string userName)
         {
             string[] commonUserNames = new string[]
             {

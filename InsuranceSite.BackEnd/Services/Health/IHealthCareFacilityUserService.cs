@@ -1,9 +1,9 @@
-using InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.EitUsers.UserMap;
+﻿using InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.EitUsers.UserMap;
 using InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.EitUsers;
 
 namespace InsuranceSite.BackEnd.Application.Services
 {
-    internal interface IHealthCareFacilityUserService
+    public interface IHealthCareFacilityUserService
     {
         Task SendPasswordRecoveryTokenAsync(int mcCorpId, int mcId, int userId, string userName, CancellationToken cancellationToken);
         Task<UserMapSubmissionResponseDto> AddUserMapAsync(int mcCorpId, int mcId, int userId, UserMapSubmissionRequestDto requestDto, CancellationToken cancellationToken);

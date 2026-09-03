@@ -9,10 +9,14 @@ using System.Text;
 
 namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.Handlers.Token
 {
-    public class TokenValidationRequestHandler(IConfiguration configuration) : IRequestHandler<TokenValidationRequest, TokenValidationResponse>
+    public class TokenValidationRequestHandler : IRequestHandler<TokenValidationRequest, TokenValidationResponse>
     {
+        private readonly IConfiguration _configuration;
 
-        private readonly IConfiguration _configuration = configuration;
+        public TokenValidationRequestHandler(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
 
         public Task<TokenValidationResponse> Handle(TokenValidationRequest request, CancellationToken cancellationToken)
         {

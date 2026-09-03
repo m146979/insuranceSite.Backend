@@ -240,19 +240,19 @@ internal static class LoginMockResponses
             var resp = new MyBimegozarCodesResponse();
             resp.BimegozarCodes.Add(new BimegozarCodeOption
             {
-                
+
                 Code = "8081654",
                 BirthDate = FormatShamsi(myRequest.PartyInquiry.BirthYear, myRequest.PartyInquiry.BirthMonth, myRequest.PartyInquiry.BirthDay),
                 FullName = "کاربر تستی"
-                
+
             });
             resp.BimegozarCodes.Add(new BimegozarCodeOption
             {
-                
+
                 Code = "8134456",
                 BirthDate = FormatShamsi(myRequest.PartyInquiry.BirthYear, myRequest.PartyInquiry.BirthMonth, myRequest.PartyInquiry.BirthDay),
                 FullName = "کاربر تستی"
-                
+
             });
             return resp;
         };

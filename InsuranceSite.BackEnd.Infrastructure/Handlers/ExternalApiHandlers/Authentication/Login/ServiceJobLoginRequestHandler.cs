@@ -15,8 +15,10 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
         IEitHttpClientFactory httpClient,
         IConfiguration configuration,
         IServiceProvider serviceProvider)
-        : BaseExternalApiRequestHandler<ServiceJobLoginRequest, ServiceJobLoginResponse>(configuration, httpClient, serviceProvider) {
-        protected override async Task<ServiceJobLoginResponse> ProcessRequest(ServiceJobLoginRequest request, CancellationToken cancellationToken) {
+        : BaseExternalApiRequestHandler<ServiceJobLoginRequest, ServiceJobLoginResponse>(configuration, httpClient, serviceProvider)
+    {
+        protected override async Task<ServiceJobLoginResponse> ProcessRequest(ServiceJobLoginRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
             var url = baseUrl + ApiManagerRoutes.LoginRoute;
 
@@ -31,7 +33,8 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
 
             using var response = await HttpClient.SendAsync(httpRequestMessage, cancellationToken).ConfigureAwait(false);
 
-            if (!response.IsSuccessStatusCode) {
+            if (!response.IsSuccessStatusCode)
+            {
                 var responseBody = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
                 HandleHttpError(response.StatusCode, responseBody);
             }

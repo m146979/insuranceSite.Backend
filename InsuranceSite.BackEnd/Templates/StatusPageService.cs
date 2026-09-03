@@ -48,7 +48,7 @@ namespace InsuranceSite.BackEnd.Services.Templates
             var os = RuntimeInformation.OSDescription;
             var memory = GC.GetTotalMemory(false) / 1024 / 1024;
 
-            string html = GetStatusPageTemplate()
+            string html = StatusPageTemplate
                 .Replace("{SqlServerStatus}", enableSqlServer ? "🟢 Running" : "🔴 Disabled")
                 .Replace("{ElasticStatus}", enableElastic ? "🟢 Running" : "🟡 Disabled")
                 .Replace("{Environment}", _environment.EnvironmentName)
@@ -69,18 +69,19 @@ namespace InsuranceSite.BackEnd.Services.Templates
             var ctx = _httpContextAccessor.HttpContext;
             if (ctx?.Request != null)
             {
-                var prefix = ctx.Request.Headers["X-Forwarded-Prefix"].FirstOrDefault();
-                if (!string.IsNullOrWhiteSpace(prefix))
-                    return prefix.TrimEnd('/');
+                if (ctx.Request.Headers.TryGetValue("X-Forwarded-Prefix", out var prefixValues))
+                {
+                    var prefix = prefixValues.FirstOrDefault();
+                    if (!string.IsNullOrWhiteSpace(prefix))
+                        return prefix.TrimEnd('/');
+                }
 
                 return ctx.Request.PathBase.HasValue ? ctx.Request.PathBase.Value : "";
             }
             return _environment.IsDevelopment() ? "" : "/apiinsighthub";
         }
 
-        private static string GetStatusPageTemplate()
-        {
-            return @"
+        private const string StatusPageTemplate = @"
 <!DOCTYPE html>
 <html lang='en'>
 <head>
@@ -157,7 +158,6 @@ h3 { margin-bottom: .5rem; font-weight: 600; color: #6cf; }
 </div>
 </body>
 </html>";
-        }
     }
 }
 

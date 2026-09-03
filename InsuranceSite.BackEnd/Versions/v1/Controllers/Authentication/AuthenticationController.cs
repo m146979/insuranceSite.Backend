@@ -1,6 +1,7 @@
-
+﻿
 
 using InsuranceSite.BackEnd.Extensions;
+using InsuranceSite.BackEnd.Common.Extensions;
 using InsuranceSite.BackEnd.Versions.v1.Controllers.Base;
 using InsuranceSite.BackEnd.Versions.v1.DTOs.Requests.Login;
 using InsuranceSite.BackEnd.Application.Services.Caching;
@@ -65,10 +66,10 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers
 
         private CookieOptions GetCsrfCookieOptions(bool isExpiring = false)
         {
-            var cookieDomain = _configuration["Authentication:CookieDomain"];
+            var cookieDomain = _configuration["Authentication:CookieDomain"].EmptyToNull();
             var sessionLifetime = _configuration.GetValue<int>("Authentication:SessionLifetimeMinutes", 60);
 
-            // SECURITY: The XSRF-TOKEN cookie is HttpOnly=false by design — the SPA must read it
+            // SECURITY: The XSRF-TOKEN cookie is HttpOnly=false by design â€” the SPA must read it
             // to perform the anti-CSRF double-submit pattern (header token vs cookie token). It is
             // paired with a SameSite=None cookie and the JWT (HttpOnly) so the token itself is never
             // exposed to script reading the auth cookie. Secure is set in all non-Dev environments.
@@ -87,7 +88,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers
 
         private CookieOptions GetJwtCookieOptions(bool isExpiring = false)
         {
-            var cookieDomain = _configuration["Authentication:CookieDomain"];
+            var cookieDomain = _configuration["Authentication:CookieDomain"].EmptyToNull();
 
             // SECURITY: Auth JWT cookie is HttpOnly=true (never readable by JS) and Secure in
             // non-Dev. SameSite=None is required for the cross-origin SPA; CSRF is mitigated by the
@@ -149,7 +150,9 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers
         [HttpGet("token")]
         public async Task<IActionResult> CheckTokenValidity()
         {
-            var cookieToken = Request.Cookies[HostJwtCookieName] ?? Request.Cookies[JwtCookieNameConst];
+            var cookieToken = Request.Cookies[HostJwtCookieName];
+            if (string.IsNullOrEmpty(cookieToken))
+                cookieToken = Request.Cookies[JwtCookieNameConst];
             if (string.IsNullOrEmpty(cookieToken))
             {
                 Log.Information("No JWT token found in cookies");
@@ -166,6 +169,11 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers
                 }
 
                 var userDto = await _tokenService.GetCachedUserDtoAsync(userName).ConfigureAwait(false);
+                if (userDto == null)
+                {
+                    return Unauthorized(new { message = InvalidOrExpiredTokenMessage });
+                }
+
                 return Ok(userDto);
             }
             catch (Exception ex)
@@ -181,14 +189,19 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers
         [HttpPost("login")]
         [EnableRateLimiting("auth")]
         [ModelStateValidation]
-        public async Task<IActionResult> Login([FromForm] LoginRequestDto request, CancellationToken cancellationToken)
+        public Task<IActionResult> Login([FromForm] LoginRequestDto request, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(request);
             if (string.IsNullOrEmpty(request.Username))
             {
-                return BadRequest(new { message = "Username is required" });
+                return Task.FromResult<IActionResult>(BadRequest(new { message = "Username is required" }));
             }
 
+            return LoginCoreAsync(request, cancellationToken);
+        }
+
+        private async Task<IActionResult> LoginCoreAsync(LoginRequestDto request, CancellationToken cancellationToken)
+        {
             var result = await _loginService.LoginAsync(request, cancellationToken).ConfigureAwait(false);
 
             Log.Information("User {Username} logged in successfully", request.Username);
@@ -263,7 +276,11 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers
         {
             try
             {
-                var cookieToken = Request.Cookies[HostJwtCookieName] ?? Request.Cookies[JwtCookieNameConst];
+                var cookieToken = Request.Cookies[HostJwtCookieName];
+                if (string.IsNullOrEmpty(cookieToken))
+                {
+                    cookieToken = Request.Cookies[JwtCookieNameConst];
+                }
 
                 if (!string.IsNullOrEmpty(cookieToken))
                 {
@@ -324,7 +341,9 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers
 
         private async Task<string?> GetValidatedUserNameFromCookieAsync()
         {
-            var cookieToken = Request.Cookies[HostJwtCookieName] ?? Request.Cookies[JwtCookieNameConst];
+            var cookieToken = Request.Cookies[HostJwtCookieName];
+            if (string.IsNullOrEmpty(cookieToken))
+                cookieToken = Request.Cookies[JwtCookieNameConst];
             if (string.IsNullOrEmpty(cookieToken))
                 return null;
 
@@ -337,16 +356,23 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers
         [IgnoreAntiforgeryToken]
         [EnableRateLimiting("otp-send-by-ip")]
         [HttpPost("common/verification-token")]
-        public async Task<IActionResult> SendVerificationToken(
+        public Task<IActionResult> SendVerificationToken(
             [FromBody] VerificationTokenRequestDto request,
             CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(request.UserName) || string.IsNullOrEmpty(request.CellPhoneNumber))
             {
                 ArgumentNullException.ThrowIfNull(request);
-                return BadRequest(new { message = "Username and phone number are required" });
+                return Task.FromResult<IActionResult>(BadRequest(new { message = "Username and phone number are required" }));
             }
 
+            return SendVerificationTokenCoreAsync(request, cancellationToken);
+        }
+
+        private async Task<IActionResult> SendVerificationTokenCoreAsync(
+            VerificationTokenRequestDto request,
+            CancellationToken cancellationToken)
+        {
             return await _verificationTokenService.SendVerificationTokenAsync(request, cancellationToken).ConfigureAwait(false);
         }
 
@@ -373,11 +399,16 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers
         [IgnoreAntiforgeryToken]
         [EnableRateLimiting("otp-send-by-ip")]
         [HttpPost("/api/auth/sendOtp")]
-        public async Task<IActionResult> SendOtp([FromBody] SendOtpAuthRequestDto request, CancellationToken cancellationToken)
+        public Task<IActionResult> SendOtp([FromBody] SendOtpAuthRequestDto request, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            return SendOtpCoreAsync(request, cancellationToken);
+        }
+
+        private async Task<IActionResult> SendOtpCoreAsync(SendOtpAuthRequestDto request, CancellationToken cancellationToken)
         {
             try
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var captchaValid = _captchaChallengeStore.Validate(
                     request.VerifyCaptcha.Id,
                     request.VerifyCaptcha.Challenge,
@@ -413,11 +444,16 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers
         [IgnoreAntiforgeryToken]
         [EnableRateLimiting("otp-verify")]
         [HttpPost("/api/auth/verifyOtp")]
-        public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpAuthRequestDto request, CancellationToken cancellationToken)
+        public Task<IActionResult> VerifyOtp([FromBody] VerifyOtpAuthRequestDto request, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            return VerifyOtpCoreAsync(request, cancellationToken);
+        }
+
+        private async Task<IActionResult> VerifyOtpCoreAsync(VerifyOtpAuthRequestDto request, CancellationToken cancellationToken)
         {
             try
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var result = await _mediator.Send<VerifyUserOtpCodeResponse>(new VerifyUserOtpCodeRequest
                 {
                     UserName = ResolveUserName(request),

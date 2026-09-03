@@ -11,10 +11,12 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.EitU
     public class TerminateSessionRequestHandler : BaseExternalApiRequestHandler<TerminateSessionRequest, BaseBooleanResponse>
     {
         public TerminateSessionRequestHandler(IConfiguration configuration, IEitHttpClientFactory httpClientFactory, IServiceProvider serviceProvider)
-            : base(configuration, httpClientFactory, serviceProvider) {
+            : base(configuration, httpClientFactory, serviceProvider)
+        {
         }
 
-        protected override async Task<BaseBooleanResponse> ProcessRequest(TerminateSessionRequest request, CancellationToken cancellationToken) {
+        protected override async Task<BaseBooleanResponse> ProcessRequest(TerminateSessionRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
             var url = $"{baseUrl}{ApiManagerRoutes.TerminateSessionRoute}";
 

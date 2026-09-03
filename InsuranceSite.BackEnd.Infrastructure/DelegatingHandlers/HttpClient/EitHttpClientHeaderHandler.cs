@@ -4,9 +4,14 @@ using InsuranceSite.BackEnd.Application.Services.Authentication;
 
 namespace InsuranceSite.BackEnd.Infrastructure.DelegatingHandlers.HttpClient
 {
-    public class EitHttpClientHeaderHandler(RequestHeaderContext request) : DelegatingHandler
+    public class EitHttpClientHeaderHandler : DelegatingHandler
     {
-        private readonly RequestHeaderContext _request = request;
+        private readonly RequestHeaderContext _request;
+
+        public EitHttpClientHeaderHandler(RequestHeaderContext request)
+        {
+            _request = request;
+        }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {

@@ -20,15 +20,22 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
             configuration, httpClientFactory, serviceProvider)
     {
         private static readonly CompositeFormat PartyInquiryByUniqueIdentifierRouteCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.PartyInquiryByUniqueIdentifierRoute);
-        protected override async Task<MyBimegozarCodesResponse> ProcessRequest(
+        protected override Task<MyBimegozarCodesResponse> ProcessRequest(
             MyBimegozarCodesRequest request,
             CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(request);
+            return ProcessRequestAsync(request, cancellationToken);
+        }
+
+        private async Task<MyBimegozarCodesResponse> ProcessRequestAsync(
+            MyBimegozarCodesRequest request,
+            CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
 
             // 1) Resolve person by national code + birth date → party/customer id
-            var partyUrl = string.Format(CultureInfo.InvariantCulture,PartyInquiryByUniqueIdentifierRouteCompositeFormat, baseUrl);
+            var partyUrl = string.Format(CultureInfo.InvariantCulture, PartyInquiryByUniqueIdentifierRouteCompositeFormat, baseUrl);
             var parties = await SendHttpRequestAsync<PartyInquiryByUniqueIdentifierRequest, List<PartyInquiryByUniqueIdentifierResponse>>(
                 HttpMethod.Get, partyUrl, request.PartyInquiry, cancellationToken).ConfigureAwait(false);
 

@@ -40,9 +40,14 @@ namespace InsuranceSite.BackEnd.Application.Services
             }, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<UserMapSubmissionResponseDto> AddUserMapAsync(int mcCorpId, int mcId, int userId, UserMapSubmissionRequestDto requestDto, CancellationToken cancellationToken)
+        public Task<UserMapSubmissionResponseDto> AddUserMapAsync(int mcCorpId, int mcId, int userId, UserMapSubmissionRequestDto requestDto, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(requestDto);
+            return AddUserMapCoreAsync(mcCorpId, mcId, userId, requestDto, cancellationToken);
+        }
+
+        private async Task<UserMapSubmissionResponseDto> AddUserMapCoreAsync(int mcCorpId, int mcId, int userId, UserMapSubmissionRequestDto requestDto, CancellationToken cancellationToken)
+        {
             await ValidateUserExistsAsync(mcCorpId, mcId, userId, cancellationToken).ConfigureAwait(false);
 
             var request = _mapper.Map<UserMapSubmissionRequest>(requestDto);
@@ -56,9 +61,14 @@ namespace InsuranceSite.BackEnd.Application.Services
             return _mapper.Map<UserMapSubmissionResponseDto>(response);
         }
 
-        public async Task<UserMapUpdateResponseDto> UpdateUserMapAsync(int mcCorpId, int mcId, int userId, int userMapId, UserMapUpdateRequestDto requestDto, CancellationToken cancellationToken)
+        public Task<UserMapUpdateResponseDto> UpdateUserMapAsync(int mcCorpId, int mcId, int userId, int userMapId, UserMapUpdateRequestDto requestDto, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(requestDto);
+            return UpdateUserMapCoreAsync(mcCorpId, mcId, userId, userMapId, requestDto, cancellationToken);
+        }
+
+        private async Task<UserMapUpdateResponseDto> UpdateUserMapCoreAsync(int mcCorpId, int mcId, int userId, int userMapId, UserMapUpdateRequestDto requestDto, CancellationToken cancellationToken)
+        {
             await ValidateUserExistsAsync(mcCorpId, mcId, userId, cancellationToken).ConfigureAwait(false);
 
             var request = _mapper.Map<UserMapUpdateRequest>(requestDto);
@@ -188,7 +198,7 @@ namespace InsuranceSite.BackEnd.Application.Services
                     new CorpUsersRequest { CorpId = eitCorpId },
                     cancellationToken).ConfigureAwait(false);
 
-                if (users == null || users.Count != 0)
+                if (users == null || users.Count == 0)
                     return null;
 
                 var supportUser = users.FirstOrDefault(u =>

@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace InsuranceSite.BackEnd.Application.Common
 {
-    public interface IMediatorRegisteryFlag 
+    public interface IMediatorRegisteryFlag
     {
     }
 }

@@ -20,7 +20,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Life
         protected override async Task<LifePolicyInfoInquiryInsuredResponse> ProcessRequest(LifePolicyInfoInquiryInsuredRequest request, CancellationToken cancellationToken)
         {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,LifePolicyInfoInquiryInsuredPeopleCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, LifePolicyInfoInquiryInsuredPeopleCompositeFormat, baseUrl);
             return (await SendHttpRequestAsync<LifePolicyInfoInquiryInsuredRequest, LifePolicyInfoInquiryInsuredResponse>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false))
                 ?? new LifePolicyInfoInquiryInsuredResponse();

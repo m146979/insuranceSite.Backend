@@ -21,7 +21,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
             CancellationToken cancellationToken)
         {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,VerificationTokenConfirmationRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, VerificationTokenConfirmationRouteCompositeFormat, baseUrl);
             return (await SendHttpRequestAsync<VerificationTokenConfirmationRequest, VerificationTokenConfirmationResponse>(
                 HttpMethod.Post, url, request, cancellationToken).ConfigureAwait(false))
                 ?? new VerificationTokenConfirmationResponse { IsSuccess = false, Message = "No response from server" };

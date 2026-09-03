@@ -56,7 +56,7 @@ namespace InsuranceSite.BackEnd.Services.Authentication
             }
             catch (Exception ex)
             {
-    ArgumentNullException.ThrowIfNull(request);
+                ArgumentNullException.ThrowIfNull(request);
                 _logger.LogError(ex, "Failed to retrieve bimegozar codes for national code {NationalCode}", request.NationalCode);
                 return new BadRequestObjectResult(new { message = ex.Message });
             }

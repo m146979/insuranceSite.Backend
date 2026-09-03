@@ -4,7 +4,7 @@ using InsuranceSite.BackEnd.Infrastructure.Annotations;
 
 namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.EitUsers.UserMap
 {
-    public class UserMapGetRequest: BaseExternalApiRequest<List<UserMapBaseResponse>>
+    public class UserMapGetRequest : BaseExternalApiRequest<List<UserMapBaseResponse>>
     {
         [QueryStringParam]
         public required string UserName { get; set; }

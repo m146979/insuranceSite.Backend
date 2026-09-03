@@ -1,4 +1,4 @@
-using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.BaseInfo.Product;
+﻿using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.BaseInfo.Product;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.BaseInfo.Prodcuts;
 using InsuranceSite.BackEnd.Versions.v1.Controllers.Base;
 using InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.BaseInfo.Product;
@@ -10,7 +10,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.Controllers.BaseInfo
 {
     [Route("api/v{version:apiVersion}/product/base-info")]
     [EitAuthorize]
-    internal class ProductBaseInfoController : EitBaseController
+    public class ProductBaseInfoController : EitBaseController
     {
         public ProductBaseInfoController(IMediator mediator, IMapper mapper) : base(mediator, mapper)
         {

@@ -21,7 +21,7 @@ namespace InsuranceSite.BackEnd.Application.Validators.ReportValidators
 
         private static bool IsRelativeApiManagerPath(string apiUrl) =>
             Uri.TryCreate(apiUrl, UriKind.Relative, out _) &&
-            !apiUrl.StartsWith("/", StringComparison.Ordinal) &&
+            !apiUrl.StartsWith('/') &&
             !apiUrl.Contains("..", StringComparison.Ordinal);
     }
 }

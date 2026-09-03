@@ -12,7 +12,7 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalAp
     public class LifePolicyInfoInquiryInsuredRequest : BaseExternalApiRequest<LifePolicyInfoInquiryInsuredResponse>
     {
         public LifePolicyInfoInquiryInsuredRequest()
-        {   
+        {
         }
         [UrlParam]
         public int PolicyId { get; set; }

@@ -45,18 +45,18 @@ namespace InsuranceSite.BackEnd.Common.Utilities.Converters.DateTimeTools
         public static void GetPersianDateMonthYearNumbers(this string persianDate, out int persianYear, out int persianMonth)
         {
             if (string.IsNullOrWhiteSpace(persianDate))
-                throw new ArgumentNullException(string.Format(CultureInfo.InvariantCulture,CommonMessages.InputPersianDateIsNotValid, persianDate));
+                throw new ArgumentNullException(string.Format(CultureInfo.InvariantCulture, CommonMessages.InputPersianDateIsNotValid, persianDate));
 
             string[] parts = persianDate.Split('/');
 
             if (parts.Length != 3)
-                throw new FormatException(string.Format(CultureInfo.InvariantCulture,CommonMessages.InputPersianDateIsNotValid, persianDate));
+                throw new FormatException(string.Format(CultureInfo.InvariantCulture, CommonMessages.InputPersianDateIsNotValid, persianDate));
 
             if (!int.TryParse(parts[0], out persianYear))
-                throw new FormatException(string.Format(CultureInfo.InvariantCulture,CommonMessages.InputPersianDateIsNotValid, persianDate));
+                throw new FormatException(string.Format(CultureInfo.InvariantCulture, CommonMessages.InputPersianDateIsNotValid, persianDate));
 
             if (!int.TryParse(parts[1], out persianMonth))
-                throw new FormatException(string.Format(CultureInfo.InvariantCulture,CommonMessages.InputPersianDateIsNotValid, persianDate));
+                throw new FormatException(string.Format(CultureInfo.InvariantCulture, CommonMessages.InputPersianDateIsNotValid, persianDate));
 
         }
         public static bool DateIsValidForReservation(this string persianDate)

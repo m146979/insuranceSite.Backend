@@ -9,7 +9,7 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalAp
     {
         public PreAuthCountRequest(PreAuthCountRequest request)
         {
-            if (request == null) throw new ArgumentNullException(nameof(request));
+            ArgumentNullException.ThrowIfNull(request);
 
             FromCreateTime = request.FromCreateTime;
             ToCreateTime = request.ToCreateTime;

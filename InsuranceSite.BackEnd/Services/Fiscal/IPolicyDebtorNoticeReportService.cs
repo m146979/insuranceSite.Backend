@@ -1,8 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 
 namespace InsuranceSite.BackEnd.Services.Fiscal
 {
-    internal interface IPolicyDebtorNoticeReportService
+    public interface IPolicyDebtorNoticeReportService
     {
         Task<IActionResult> GetDebtorNoticeInstallmentsReportAsync(
             int policyId,

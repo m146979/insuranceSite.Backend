@@ -1,6 +1,6 @@
-namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.EitUsers
+﻿namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.EitUsers
 {
-    internal class CreateUserResponseDto
+    public class CreateUserResponseDto
     {
         public int UserId { get; set; }
         public string UserName { get; set; } = null!;

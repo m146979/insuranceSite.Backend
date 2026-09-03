@@ -70,9 +70,14 @@ namespace InsuranceSite.BackEnd.Infrastructure.Logging
             _maxBodyBytes = maxBodyBytes <= 0 ? 64 * 1024 : maxBodyBytes;
         }
 
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(request);
+            return SendCoreAsync(request, cancellationToken);
+        }
+
+        private async Task<HttpResponseMessage> SendCoreAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
             var (requestId, correlationId) = GetOrCreateIds();
             EnsureOutgoingHeaders(request, requestId, correlationId);
 
@@ -167,17 +172,24 @@ namespace InsuranceSite.BackEnd.Infrastructure.Logging
         {
             var ctx = _httpContextAccessor.HttpContext;
 
-            var requestId =
-                ctx?.Request.Headers.TryGetValue(RequestIdHeader, out var rid) == true && !string.IsNullOrWhiteSpace(rid.ToString())
-                    ? rid.ToString()
-                    : (ctx?.TraceIdentifier?.Length > 0 ? ctx.TraceIdentifier : Guid.NewGuid().ToString("N"));
-
+            var requestId = ResolveRequestId(ctx);
             var correlationId =
                 ctx?.Request.Headers.TryGetValue(CorrelationIdHeader, out var cid) == true && !string.IsNullOrWhiteSpace(cid.ToString())
                     ? cid.ToString()
                     : requestId;
 
             return (requestId, correlationId);
+        }
+
+        private static string ResolveRequestId(HttpContext? ctx)
+        {
+            if (ctx?.Request.Headers.TryGetValue(RequestIdHeader, out var rid) == true
+                && !string.IsNullOrWhiteSpace(rid.ToString()))
+            {
+                return rid.ToString()!;
+            }
+
+            return ctx?.TraceIdentifier?.Length > 0 ? ctx.TraceIdentifier : Guid.NewGuid().ToString("N");
         }
 
         private static void EnsureOutgoingHeaders(HttpRequestMessage request, string requestId, string correlationId)
@@ -338,7 +350,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Logging
                 return false;
 
             s = s.TrimStart();
-            return s.StartsWith("{", StringComparison.Ordinal) || s.StartsWith("[", StringComparison.Ordinal);
+            return s.StartsWith('{') || s.StartsWith('[');
         }
 
         private static void RedactJson(JsonNode node)
@@ -362,7 +374,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Logging
             {
                 foreach (var child in arr.Where(child => child != null))
                 {
-                    RedactJson(child);
+                    RedactJson(child!);
                 }
             }
         }

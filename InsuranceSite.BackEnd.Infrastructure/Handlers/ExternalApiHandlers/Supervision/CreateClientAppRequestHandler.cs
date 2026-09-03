@@ -17,14 +17,16 @@ public class CreateClientAppRequestHandler
         IEitHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         IServiceProvider serviceProvider)
-        : base(configuration, httpClientFactory, serviceProvider) {
+        : base(configuration, httpClientFactory, serviceProvider)
+    {
     }
 
     protected override async Task<CreateClientAppApiResponse> ProcessRequest(
         CreateClientAppRequest request,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var baseUrl = (ApiManagerUrl);
-        var fullUrl = string.Format(CultureInfo.InvariantCulture,CreateClientAppRouteCompositeFormat, baseUrl);
+        var fullUrl = string.Format(CultureInfo.InvariantCulture, CreateClientAppRouteCompositeFormat, baseUrl);
 
         return await SendHttpRequestAsync<CreateClientAppRequest, CreateClientAppApiResponse>(
             HttpMethod.Post, fullUrl, request, cancellationToken).ConfigureAwait(false)

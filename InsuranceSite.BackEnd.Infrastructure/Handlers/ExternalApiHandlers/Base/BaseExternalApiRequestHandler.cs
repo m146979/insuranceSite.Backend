@@ -75,7 +75,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
                 if (filter != null && response is IEnumerable<object> items)
                 {
                     var filteredItems = items
-                        .Where(item => item != null && itemType.IsAssignableFrom(item.GetType()))
+                        .Where(item => item != null && itemType.IsInstanceOfType(item))
                         .Where(item => (bool)filter.DynamicInvoke(item)!)
                         .ToList();
 
@@ -86,7 +86,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Base
                     foreach (var item in filteredItems)
                         addMethod?.Invoke(filteredList, new[] { item });
 
-                    return Task.FromResult((TResponse)filteredList);
+                    return Task.FromResult((TResponse)filteredList!);
                 }
             }
 

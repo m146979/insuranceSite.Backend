@@ -21,7 +21,7 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Fisc
             CancellationToken cancellationToken)
         {
             var baseUrl = (ApiManagerUrl);
-            var url = string.Format(CultureInfo.InvariantCulture,DebtorNoticeInstallmentsReportRouteCompositeFormat, baseUrl);
+            var url = string.Format(CultureInfo.InvariantCulture, DebtorNoticeInstallmentsReportRouteCompositeFormat, baseUrl);
             return await SendHttpRequestAsync<DebtorNoticeInstallmentsReportRequest, byte[]>(
                 HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false) ?? Array.Empty<byte>();
         }

@@ -17,15 +17,24 @@ public class UpdateClientAppRequestHandler
         IEitHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         IServiceProvider serviceProvider)
-        : base(configuration, httpClientFactory, serviceProvider) {
+        : base(configuration, httpClientFactory, serviceProvider)
+    {
     }
 
-    protected override async Task<UpdateClientAppApiResponse> ProcessRequest(
+    protected override Task<UpdateClientAppApiResponse> ProcessRequest(
         UpdateClientAppRequest request,
-        CancellationToken cancellationToken) {
-            ArgumentNullException.ThrowIfNull(request);
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return ProcessRequestAsync(request, cancellationToken);
+    }
+
+    private async Task<UpdateClientAppApiResponse> ProcessRequestAsync(
+        UpdateClientAppRequest request,
+        CancellationToken cancellationToken)
+    {
         var baseUrl = (ApiManagerUrl);
-        var fullUrl = string.Format(CultureInfo.InvariantCulture,EditClientAppRouteCompositeFormat, baseUrl, request.ClientAppId);
+        var fullUrl = string.Format(CultureInfo.InvariantCulture, EditClientAppRouteCompositeFormat, baseUrl, request.ClientAppId);
 
         return await SendHttpRequestAsync<UpdateClientAppRequest, UpdateClientAppApiResponse>(
             HttpMethod.Put, fullUrl, request, cancellationToken).ConfigureAwait(false)

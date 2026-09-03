@@ -6,37 +6,37 @@ using InsuranceSite.BackEnd.Infrastructure.Annotations;
 
 namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Base
 {
-/// <summary>
-/// A base class for OData requests that includes common query parameters.
-/// </summary>
-/// <typeparam name="TResponse">The expected response type.</typeparam>
-public abstract class BaseODataRequest<TResponse> : BaseExternalApiRequest<TResponse>
-{
-    [ODataFilter]
-    public string Filter { get; set; } = null!;
+    /// <summary>
+    /// A base class for OData requests that includes common query parameters.
+    /// </summary>
+    /// <typeparam name="TResponse">The expected response type.</typeparam>
+    public abstract class BaseODataRequest<TResponse> : BaseExternalApiRequest<TResponse>
+    {
+        [ODataFilter]
+        public string Filter { get; set; } = null!;
 
-    [ODataTop]
-    public int? Top { get; set; } = 20;
+        [ODataTop]
+        public int? Top { get; set; } = 20;
 
-    [ODataSkip]
-    public int? Skip { get; set; } = 0;
+        [ODataSkip]
+        public int? Skip { get; set; } = 0;
 
-    [ODataOrderBy]
-    public string OrderBy { get; set; } = null!;
-}
+        [ODataOrderBy]
+        public string OrderBy { get; set; } = null!;
+    }
 
-public abstract class BaseODataQuery<TResponse> : IQuery<TResponse>
-{
-    [ODataFilter]
-    public string Filter { get; set; } = null!;
+    public abstract class BaseODataQuery<TResponse> : IQuery<TResponse>
+    {
+        [ODataFilter]
+        public string Filter { get; set; } = null!;
 
-    [ODataTop]
-    public int? Top { get; set; } = 20;
+        [ODataTop]
+        public int? Top { get; set; } = 20;
 
-    [ODataSkip]
-    public int? Skip { get; set; } = 0;
+        [ODataSkip]
+        public int? Skip { get; set; } = 0;
 
-    [ODataOrderBy]
-    public string OrderBy { get; set; } = null!;
-}
+        [ODataOrderBy]
+        public string OrderBy { get; set; } = null!;
+    }
 }

@@ -48,4 +48,8 @@
 	  <Folder Include="Handlers\ExternalApiHandlers\BaseInfo\Corp\" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="InsuranceSite.BackEnd.InfrastructureTest" />
+	</ItemGroup>
+
 </Project>

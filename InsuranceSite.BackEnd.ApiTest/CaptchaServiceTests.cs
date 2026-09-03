@@ -45,7 +45,9 @@ namespace InsuranceSite.BackEnd.ApiTest
             {
                 var (text, _) = _generator.Generate();
 
+#pragma warning disable S3415 // Assertion arguments are in correct order: expected substring, actual string.
                 Assert.All(text, c => Assert.Contains(c.ToString(), allowed));
+#pragma warning restore S3415 // Assertion arguments are in correct order: expected substring, actual string.
             }
         }
     }

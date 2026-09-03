@@ -26,18 +26,25 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
             IConfiguration configuration,
             IServiceProvider serviceProvider,
             IHttpContextAccessor httpContextAccessor)
-            : base(configuration, httpClientFactory, serviceProvider) {
+            : base(configuration, httpClientFactory, serviceProvider)
+        {
             _httpContextAccessor = httpContextAccessor;
         }
 
-        protected override async Task<LoginResponse> ProcessRequest(LoginRequest request, CancellationToken cancellationToken) {
+        protected override Task<LoginResponse> ProcessRequest(LoginRequest request, CancellationToken cancellationToken)
+        {
             ArgumentNullException.ThrowIfNull(request);
+            return ProcessRequestAsync(request, cancellationToken);
+        }
+
+        private async Task<LoginResponse> ProcessRequestAsync(LoginRequest request, CancellationToken cancellationToken)
+        {
             var baseUrl = (ApiManagerUrl);
             var url = baseUrl + ApiManagerRoutes.LoginRoute;
 
             // Password is sent as an HTTP header to the upstream EIT server.
             // HTTP headers only accept ASCII — reject early with a clear message.
-            if (!string.IsNullOrEmpty(request.Password) && !System.Text.Encoding.ASCII.GetByteCount(request.Password).Equals(request.Password.Length))
+            if (!string.IsNullOrEmpty(request.Password) && request.Password.Any(c => c > 127))
                 throw new BadHttpRequestException("کلمه عبور فقط باید شامل کاراکترهای مجاز ASCII باشد");
 
             using var httpRequest = new HttpRequestMessage(HttpMethod.Post, url);
@@ -55,12 +62,14 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
 
             var loginResponse = JsonSerializer.Deserialize<LoginResponse>(responseContent, jsonOptions);
 
-            if (response.IsSuccessStatusCode) {
+            if (response.IsSuccessStatusCode)
+            {
                 var authTokenHeader = response.Headers.TryGetValues("authenticationToken", out var values)
                     ? values.FirstOrDefault()
                     : null;
 
-                if (!string.IsNullOrWhiteSpace(authTokenHeader)) {
+                if (!string.IsNullOrWhiteSpace(authTokenHeader))
+                {
                     loginResponse!.AuthenticationToken = authTokenHeader;
                 }
                 else
@@ -76,7 +85,8 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
             return loginResponse!;
         }
 
-        private void AddLoginHeaders(HttpRequestMessage httpRequest, LoginRequest request) {
+        private void AddLoginHeaders(HttpRequestMessage httpRequest, LoginRequest request)
+        {
             var httpContext = _httpContextAccessor.HttpContext;
 
             var endUserIP = !string.IsNullOrWhiteSpace(request.EndUserIP)
@@ -86,9 +96,10 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
             if (!string.IsNullOrWhiteSpace(endUserIP))
                 TryAddHeader(httpRequest, "EndUserIP", endUserIP);
 
+            var userAgentHeader = httpContext?.Request?.Headers.UserAgent;
             var userAgent = !string.IsNullOrWhiteSpace(request.UserAgent)
                 ? request.UserAgent
-                : httpContext?.Request?.Headers["User-Agent"].ToString();
+                : (string?)userAgentHeader;
 
             if (!string.IsNullOrWhiteSpace(userAgent))
                 TryAddHeader(httpRequest, "User-Agent", userAgent);
@@ -101,7 +112,8 @@ namespace InsuranceSite.BackEnd.Infrastructure.Handlers.ExternalApiHandlers.Auth
                 TryAddHeader(httpRequest, "endUserAgent", endUserAgent);
         }
 
-        private static void TryAddHeader(HttpRequestMessage httpRequest, string headerName, string headerValue) {
+        private static void TryAddHeader(HttpRequestMessage httpRequest, string headerName, string headerValue)
+        {
             httpRequest.Headers.Remove(headerName);
             httpRequest.Headers.TryAddWithoutValidation(headerName, headerValue);
         }

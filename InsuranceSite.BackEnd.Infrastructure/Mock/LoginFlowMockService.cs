@@ -1,12 +1,9 @@
-using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Token;
+﻿using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.Token;
 using System.Globalization;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.Token;
 
 using InsuranceSite.BackEnd.Common.Messages;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 using System.IdentityModel.Tokens.Jwt;
@@ -27,21 +24,15 @@ public class LoginFlowMockService : ILoginFlowMockService
 {
     private readonly IConfiguration _configuration;
     private readonly ICacheService _cacheService;
-    private readonly IHttpContextAccessor _httpContextAccessor;
-    private readonly IWebHostEnvironment _environment;
     private readonly ILogger<LoginFlowMockService> _logger;
 
     public LoginFlowMockService(
         IConfiguration configuration,
         ICacheService cacheService,
-        IHttpContextAccessor httpContextAccessor,
-        IWebHostEnvironment environment,
         ILogger<LoginFlowMockService> logger)
     {
         _configuration = configuration;
         _cacheService = cacheService;
-        _httpContextAccessor = httpContextAccessor;
-        _environment = environment;
         _logger = logger;
     }
 
@@ -96,27 +87,8 @@ public class LoginFlowMockService : ILoginFlowMockService
         var token = tokenHandler.CreateToken(tokenDescriptor);
         var tokenString = tokenHandler.WriteToken(token);
 
-        var httpContext = _httpContextAccessor.HttpContext;
-        if (httpContext != null)
-        {
-            var cookieDomain = _configuration["Authentication:CookieDomain"];
-            var cookieName = _environment.IsDevelopment() ? "JwtToken" : "__Host-JwtToken";
-
-            // SECURITY: Mock-mode JWT cookie is HttpOnly=true and Secure in non-Development, mirroring
-            // the real LoginService. CSRF is mitigated by the XSRF-TOKEN double-submit check.
-            var cookieOptions = new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = !_environment.IsDevelopment(),
-                SameSite = _environment.IsDevelopment() ? SameSiteMode.Lax : SameSiteMode.None,
-                Expires = expires,
-                Path = "/",
-                IsEssential = true,
-                Domain = !_environment.IsDevelopment() && cookieName.StartsWith("__Host-", StringComparison.Ordinal) ? null : cookieDomain
-            };
-
-            httpContext.Response.Cookies.Append(cookieName, tokenString, cookieOptions);
-        }
+        // The JWT cookie itself is appended by LoginService once the TokenRequest completes,
+        // so the mock mints the token only and never writes a duplicate cookie.
 
         _logger.LogDebug("MockMode: issued mock JWT for user {UserName}", request.UserName);
         return new TokenResponse { Token = tokenString };

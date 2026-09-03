@@ -1,4 +1,4 @@
-using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.EitUsers;
+﻿using InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalApiRequests.EitUsers;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.BaseInfo;
 using InsuranceSite.BackEnd.Application.NoneAggregateContributors.Responses.EITUsers;
 
@@ -15,7 +15,7 @@ namespace InsuranceSite.BackEnd.Api.Controllers
     [ApiController]
     [Route("api/v{version:apiVersion}/[controller]")]
     [EitAuthorize]
-    internal class SessionsController : EitBaseController
+    public class SessionsController : EitBaseController
     {
         private new readonly IMediator _mediator;
         private readonly ICurrentUserService _currentUserService;
@@ -246,7 +246,7 @@ namespace InsuranceSite.BackEnd.Api.Controllers
             if (expression.Length > 500)
                 throw new ValidationException("OData filter expression is too long.");
 
-            if (expression.IndexOf(';', StringComparison.Ordinal) >= 0 ||
+            if (expression.Contains(';', StringComparison.Ordinal) ||
                 expression.Contains("--", StringComparison.Ordinal) ||
                 expression.Contains("/*", StringComparison.Ordinal) ||
                 expression.Contains("*/", StringComparison.Ordinal) ||

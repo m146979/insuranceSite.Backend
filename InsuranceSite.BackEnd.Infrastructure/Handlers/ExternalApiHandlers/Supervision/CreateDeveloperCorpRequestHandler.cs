@@ -17,14 +17,16 @@ public class CreateDeveloperCorpRequestHandler
         IEitHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         IServiceProvider serviceProvider)
-        : base(configuration, httpClientFactory, serviceProvider) {
+        : base(configuration, httpClientFactory, serviceProvider)
+    {
     }
 
     protected override async Task<CreateDeveloperCorpApiResponse> ProcessRequest(
         CreateDeveloperCorpRequest request,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var baseUrl = (ApiManagerUrl);
-        var fullUrl = string.Format(CultureInfo.InvariantCulture,CreateDeveloperCorpRouteCompositeFormat, baseUrl);
+        var fullUrl = string.Format(CultureInfo.InvariantCulture, CreateDeveloperCorpRouteCompositeFormat, baseUrl);
 
         return await SendHttpRequestAsync<CreateDeveloperCorpRequest, CreateDeveloperCorpApiResponse>(
             HttpMethod.Post, fullUrl, request, cancellationToken).ConfigureAwait(false)

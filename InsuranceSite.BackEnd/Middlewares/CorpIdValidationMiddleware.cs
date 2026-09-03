@@ -29,14 +29,19 @@ internal sealed class CorpIdValidationMiddleware : IMiddleware
         _corpIdValidationService = corpIdValidationService;
     }
 
-    public async Task InvokeAsync(HttpContext context, RequestDelegate next)
+    public Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(next);
+        return InvokeCoreAsync(context, next);
+    }
+
+    private async Task InvokeCoreAsync(HttpContext context, RequestDelegate next)
+    {
         if (context.ShouldSkipSecurityValidation() ||
             context.Request.Path.StartsWithSegments("/health", StringComparison.Ordinal) ||
             context.Request.Path.StartsWithSegments("/status", StringComparison.Ordinal))
         {
-            ArgumentNullException.ThrowIfNull(next);
             await next(context).ConfigureAwait(false);
             return;
         }
@@ -48,9 +53,9 @@ internal sealed class CorpIdValidationMiddleware : IMiddleware
                 return;
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException ex)
         {
-            Log.Debug("Request aborted during CorpId validation.");
+            Log.Debug(ex, "Request aborted during CorpId validation.");
             return;
         }
         catch (Exception ex)

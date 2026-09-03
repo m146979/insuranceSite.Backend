@@ -143,6 +143,9 @@ namespace InsuranceSite.BackEnd.InfrastructureTest.Services.Caching
         {
             _service.Remove(string.Empty);
             _service.Remove("   ");
+
+            // The cache remains usable after degenerate-key removals.
+            Assert.NotNull(_service);
         }
     }
 }

@@ -1,8 +1,8 @@
-using InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.BaseResponses;
+﻿using InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.BaseResponses;
 
 namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.EitUsers
 {
-    internal class CorpUserInfoResponseDto : CorpUserResponseDto
+    public class CorpUserInfoResponseDto : CorpUserResponseDto
     {
         public new int DeveloperCorp { get; set; }
         public string DeveloperCorpName { get; set; } = null!;
@@ -12,7 +12,7 @@ namespace InsuranceSite.BackEnd.Versions.v1.DTOs.Responses.EitUsers
         public string? UserKindName { get; set; }
     }
 
-    internal class CorpUserResponseDto : BaseResponseDto
+    public class CorpUserResponseDto : BaseResponseDto
     {
         public int AppInfoId { get; set; }
         public string AppInfoName { get; set; } = string.Empty;

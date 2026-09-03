@@ -15,5 +15,5 @@ namespace InsuranceSite.BackEnd.Application.NoneAggregateContributors.ExternalAp
         public string? UserKindName { get; set; }
         public string UserName { get; set; } = string.Empty;
     }
-   
+
 }

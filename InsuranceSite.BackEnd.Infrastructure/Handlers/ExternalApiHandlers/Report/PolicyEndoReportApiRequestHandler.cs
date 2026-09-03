@@ -14,9 +14,15 @@ namespace Application.ExternalApiHandlers.Report
         private static readonly CompositeFormat FullDomainUrlCompositeFormat = CompositeFormat.Parse(ApiManagerRoutes.FullDomainUrl);
         public PolicyEndoReportApiRequestHandler(IConfiguration configuration, IEitHttpClientFactory httpClientFactory, IServiceProvider serviceProvider)
             : base(configuration, httpClientFactory, serviceProvider) { }
-        protected override async Task<byte[]> ProcessRequest(PolicyEndoReportApiRequest request, CancellationToken cancellationToken) {
+        protected override Task<byte[]> ProcessRequest(PolicyEndoReportApiRequest request, CancellationToken cancellationToken)
+        {
             ArgumentNullException.ThrowIfNull(request);
-            var baseUrl = string.Format(CultureInfo.InvariantCulture,FullDomainUrlCompositeFormat, ApiManagerUrl);
+            return ProcessRequestAsync(request, cancellationToken);
+        }
+
+        private async Task<byte[]> ProcessRequestAsync(PolicyEndoReportApiRequest request, CancellationToken cancellationToken)
+        {
+            var baseUrl = string.Format(CultureInfo.InvariantCulture, FullDomainUrlCompositeFormat, ApiManagerUrl);
             var url = $"{baseUrl}/{request.ReportUrl}";
             var response = await SendHttpRequestAsync<PolicyEndoReportApiRequest, byte[]>(HttpMethod.Get, url, request, cancellationToken).ConfigureAwait(false);
             return response!;

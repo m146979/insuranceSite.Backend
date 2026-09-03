@@ -6,17 +6,19 @@ namespace InsuranceSite.BackEnd.Extensions
         public static bool IsSwaggerRequest(this HttpContext context)
         {
             ArgumentNullException.ThrowIfNull(context);
+            // Path/referer are upper-cased, so the match literals must be upper-case too
+            // (the original lower-case literals never matched — always returned false).
             var path = context.Request.Path.Value?.ToUpperInvariant() ?? string.Empty;
             var referer = context.Request.Headers.Referer.ToString().ToUpperInvariant();
 
-            if (path.StartsWith("/swagger", StringComparison.Ordinal) ||
-                path.StartsWith("/api-docs", StringComparison.Ordinal) ||
-                path.Contains("/swagger.json", StringComparison.Ordinal))
+            if (path.StartsWith("/SWAGGER", StringComparison.Ordinal) ||
+                path.StartsWith("/API-DOCS", StringComparison.Ordinal) ||
+                path.Contains("/SWAGGER.JSON", StringComparison.Ordinal))
             {
                 return true;
             }
 
-            if (!string.IsNullOrEmpty(referer) && referer.Contains("/swagger", StringComparison.Ordinal))
+            if (!string.IsNullOrEmpty(referer) && referer.Contains("/SWAGGER", StringComparison.Ordinal))
             {
                 return true;
             }

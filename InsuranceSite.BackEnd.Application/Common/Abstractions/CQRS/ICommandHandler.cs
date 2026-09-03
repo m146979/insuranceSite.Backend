@@ -2,7 +2,7 @@
 
 namespace InsuranceSite.BackEnd.Application.Common.Abstractions.CQRS
 {
-    public interface ICommandHandler<TRequest, TResponse>:IRequestHandler<TRequest,TResponse>
+    public interface ICommandHandler<TRequest, TResponse> : IRequestHandler<TRequest, TResponse>
         where TRequest : ICommand<TResponse>
     {
     }
